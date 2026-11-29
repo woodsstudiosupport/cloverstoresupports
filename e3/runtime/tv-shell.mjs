@@ -32,6 +32,6 @@ export function tvHome({apps, saved, recent, picks, fileFor, artwork, escape}) {
 }
 
 export function tvShell({page, body, escape, logo}) {
-  const tabs = [['discover','Discover'],['explore','Search'],['library','Library'],['updates','Updates'],['downloads','Downloads'],['settings','Settings']];
+  const tabs = [['discover','Discover'],['explore','Search'],['library','Library'],['updates','Updates'],['downloads','Downloads'],['storage','Storage'],['settings','Settings']];
   return `<div class="e3-shell tv-shell"><header class="tv-header"><img src="${escape(logo)}" alt="Clover Store"><nav aria-label="TV navigation">${tabs.map(([id,title])=>`<a href="#/${id}" ${id===page?'aria-current="page"':''}>${title}</a>`).join('')}</nav></header><main id="e3-main"><div class="e3-page">${body}</div></main></div>`;
 }

@@ -1,0 +1,32 @@
+name: Build Clover Store Android
+on:
+  push:
+    branches: [e3/android-storage]
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - name: Get bundletool
+        run: curl --fail --location --retry 2 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
+      - name: Build and validate unsigned AAB
+        run: python3 e3/android/build.py --bundletool "$RUNNER_TEMP/bundletool.jar" --output dist/CloverStore-2.2.432.0-unsigned.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloverStore-2.2.432.0-unsigned
+          path: dist/CloverStore-2.2.432.0-unsigned.aab
+          if-no-files-found: error

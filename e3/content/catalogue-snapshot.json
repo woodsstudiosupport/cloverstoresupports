@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "f1fb2ac96250d1e30108cc3f7f8673751f1dde52",
-  "generatedAt": "2026-11-25T13:06:26.423426+00:00",
+  "sourceRevision": "7a405363d69daf535b183bcf0ca69f972e323dce",
+  "generatedAt": "2026-12-01T09:31:51.494Z",
   "data": {
     "registry": [
       {
@@ -300,7 +300,7 @@
       },
       {
         "id": "com.github.repo.r1457647855",
-        "name": "Store E3.UI64",
+        "name": "Store E3 on Windows",
         "developer": "Clover Productions",
         "developerId": "clover-account-1",
         "category": "Splash Desktop",
@@ -803,8 +803,10 @@
           },
           "partialDeclarations": [],
           "privacy": {
-            "trackers": false,
-            "trackerIds": [],
+            "trackers": true,
+            "trackerIds": [
+              "com.woodsstudio.Tracking.DownloadsList"
+            ],
             "permissions": [
               "- Internet access to browse the catalogue, check updates, and download apps.",
               "- Network status to check connectivity.",
@@ -816,7 +818,7 @@
               "- Windows Sandbox to test an installer when you choose to and Sandbox is available.",
               "Availability varies across Windows, Android, and the web."
             ],
-            "collectionSummary": "Data collection: Clover Store E3’s Windows listing declares that it collects device information and internet connection status. It also lists a tracker for downloaded apps. The catalogue does not specify whether this information is stored locally or sent to Woods Studio. Android and web do not have separate data collection disclosures listed.",
+            "collectionSummary": "Clover Store E3’s Windows declares that it collects device information and internet connection status. It also lists a tracker for downloaded apps.",
             "source": "publisher"
           }
         }

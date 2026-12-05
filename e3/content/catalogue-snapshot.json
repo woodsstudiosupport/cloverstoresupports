@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "faf9f7cf2106c61102a146108113ab5613b5794a",
-  "generatedAt": "2026-12-01T09:32:02.897426+00:00",
+  "sourceRevision": "78ee585edefdd9ad6da7a0fad3013214462990fd",
+  "generatedAt": "2026-12-05T13:18:45.497838+00:00",
   "data": {
     "registry": [
       {
@@ -314,6 +314,31 @@
         "devsuiteSource": {
           "repositoryId": 1457647855
         }
+      },
+      {
+        "id": "com.woodsstudio.honey.honeylauncher",
+        "name": "HoneyLauncher",
+        "developer": "Woods Studio",
+        "developerId": "woods-studio",
+        "category": "Games",
+        "genre": "Android launcher",
+        "version": "1.2 (build 172007)",
+        "description": "HoneyLauncher is an Android launcher for Minecraft: Java Edition, based on PojavLauncher and distributed by Woods Studio. Select game versions, customise on-screen controls, and adjust video, renderer, and Java runtime settings. Microsoft sign-in verifies ownership of Minecraft: Java Edition. Previously installed content can be available offline, while sign-in, downloads, and online play need internet access. HoneyLauncher is an unofficial launcher.",
+        "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/icon.png",
+        "downloads": {
+          "android": ""
+        },
+        "androidPackageName": "com.woodsstudio.honey.honeylauncher",
+        "screenshots": [
+          {
+            "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/launcher.webp",
+            "caption": "Launcher home with version selector and Play button"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/settings.webp",
+            "caption": "Video, controls, and Java settings"
+          }
+        ]
       }
     ],
     "developers": [
@@ -820,6 +845,41 @@
             ],
             "collectionSummary": "Clover Store E3’s Windows declares that it collects device information and internet connection status. It also lists a tracker for downloaded apps.",
             "source": "publisher"
+          }
+        },
+        "com.woodsstudio.honey.honeylauncher": {
+          "declarations": {
+            "ads": "no",
+            "account": "yes",
+            "offline": "n/a",
+            "subscriptions": "no",
+            "openSource": "n/a"
+          },
+          "partialDeclarations": [
+            "offline",
+            "openSource"
+          ],
+          "cost": {
+            "label": "Free launcher",
+            "details": "A separate Minecraft: Java Edition licence is required for Microsoft account play."
+          },
+          "lastReleaseLabel": "Build 172007",
+          "privacy": {
+            "permissions": [
+              "android.permission.INTERNET — Sign-in, game resources, modpacks, avatars, and online play.",
+              "android.permission.ACCESS_NETWORK_STATE — Check connectivity.",
+              "android.permission.POST_NOTIFICATIONS — Show download progress and running-game controls on supported Android versions.",
+              "android.permission.READ_EXTERNAL_STORAGE — Read legacy shared storage on Android 9 and earlier.",
+              "android.permission.WRITE_EXTERNAL_STORAGE — Write legacy shared storage on Android 9 and earlier.",
+              "android.permission.RECORD_AUDIO — Optional microphone access for compatible games or mods.",
+              "android.permission.FOREGROUND_SERVICE — Support user-visible ongoing tasks.",
+              "android.permission.FOREGROUND_SERVICE_DATA_SYNC — Continue requested downloads with a progress notification.",
+              "android.permission.FOREGROUND_SERVICE_SPECIAL_USE — Keep an active game session running with return and stop controls.",
+              "android.permission.VIBRATE — Support vibration feedback.",
+              "android.permission.READ_PHONE_STATE — Requested in the manifest. Its purpose and runtime use were not verified."
+            ],
+            "collectionSummary": "Microsoft, Xbox and Minecraft services process sign-in and game ownership verification. The launcher stores account tokens and profile data locally, along with settings, game files and logs. Download, avatar, mod and multiplayer services receive ordinary network requests when those features are used. Logs may include technical or account-related details and can be shared by the user. No advertising or analytics tracker SDK was identified in the launcher code inspected. Network traffic and separately installed games or mods were not audited. The manifest requests phone-state access and its runtime use was not verified.",
+            "source": "inspection"
           }
         }
       }

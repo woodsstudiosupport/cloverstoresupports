@@ -215,6 +215,41 @@
         "collectionSummary": "Clover Store E3’s Windows declares that it collects device information and internet connection status. It also lists a tracker for downloaded apps.",
         "source": "publisher"
       }
+    },
+    "com.woodsstudio.honey.honeylauncher": {
+      "declarations": {
+        "ads": "no",
+        "account": "yes",
+        "offline": "n/a",
+        "subscriptions": "no",
+        "openSource": "n/a"
+      },
+      "partialDeclarations": [
+        "offline",
+        "openSource"
+      ],
+      "cost": {
+        "label": "Free launcher",
+        "details": "A separate Minecraft: Java Edition licence is required for Microsoft account play."
+      },
+      "lastReleaseLabel": "Build 172007",
+      "privacy": {
+        "permissions": [
+          "android.permission.INTERNET — Sign-in, game resources, modpacks, avatars, and online play.",
+          "android.permission.ACCESS_NETWORK_STATE — Check connectivity.",
+          "android.permission.POST_NOTIFICATIONS — Show download progress and running-game controls on supported Android versions.",
+          "android.permission.READ_EXTERNAL_STORAGE — Read legacy shared storage on Android 9 and earlier.",
+          "android.permission.WRITE_EXTERNAL_STORAGE — Write legacy shared storage on Android 9 and earlier.",
+          "android.permission.RECORD_AUDIO — Optional microphone access for compatible games or mods.",
+          "android.permission.FOREGROUND_SERVICE — Support user-visible ongoing tasks.",
+          "android.permission.FOREGROUND_SERVICE_DATA_SYNC — Continue requested downloads with a progress notification.",
+          "android.permission.FOREGROUND_SERVICE_SPECIAL_USE — Keep an active game session running with return and stop controls.",
+          "android.permission.VIBRATE — Support vibration feedback.",
+          "android.permission.READ_PHONE_STATE — Requested in the manifest. Its purpose and runtime use were not verified."
+        ],
+        "collectionSummary": "Microsoft, Xbox and Minecraft services process sign-in and game ownership verification. The launcher stores account tokens and profile data locally, along with settings, game files and logs. Download, avatar, mod and multiplayer services receive ordinary network requests when those features are used. Logs may include technical or account-related details and can be shared by the user. No advertising or analytics tracker SDK was identified in the launcher code inspected. Network traffic and separately installed games or mods were not audited. The manifest requests phone-state access and its runtime use was not verified.",
+        "source": "inspection"
+      }
     }
   }
 }

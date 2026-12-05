@@ -309,5 +309,30 @@
     "devsuiteSource": {
       "repositoryId": 1457647855
     }
+  },
+  {
+    "id": "com.woodsstudio.honey.honeylauncher",
+    "name": "HoneyLauncher",
+    "developer": "Woods Studio",
+    "developerId": "woods-studio",
+    "category": "Games",
+    "genre": "Android launcher",
+    "version": "1.2 (build 172007)",
+    "description": "HoneyLauncher is an Android launcher for Minecraft: Java Edition, based on PojavLauncher and distributed by Woods Studio. Select game versions, customise on-screen controls, and adjust video, renderer, and Java runtime settings. Microsoft sign-in verifies ownership of Minecraft: Java Edition. Previously installed content can be available offline, while sign-in, downloads, and online play need internet access. HoneyLauncher is an unofficial launcher.",
+    "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/icon.png",
+    "downloads": {
+      "android": ""
+    },
+    "androidPackageName": "com.woodsstudio.honey.honeylauncher",
+    "screenshots": [
+      {
+        "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/launcher.webp",
+        "caption": "Launcher home with version selector and Play button"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/settings.webp",
+        "caption": "Video, controls, and Java settings"
+      }
+    ]
   }
 ]

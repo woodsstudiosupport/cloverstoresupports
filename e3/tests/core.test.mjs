@@ -4,7 +4,7 @@ import{readPersonal,writePersonal,SnapshotStore}from'../runtime/storage.mjs';
 import{validateContent}from'../runtime/content.mjs';
 import{validateManifest,resourcePath,verifyEnvelope,stagePackage,ContentActivation}from'../runtime/packages.mjs';
 import{E3Platform}from'../runtime/platform.mjs';
-const read=name=>JSON.parse(fs.readFileSync(new URL('../content/'+name,import.meta.url))),snapshot=read('catalogue-snapshot.json');
+const read=name=>JSON.parse(fs.readFileSync(new URL('../content/'+name,import.meta.url))),snapshot=read('materials2/web.json');
 const store=()=>{const m=new Map();return {m,getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v)}};
 const manifest=(files)=>({format:'woods-e3-content',schemaVersion:1,version:'0.1.1',minimumRuntime:'0.1.0',revision:'a'.repeat(40),files});
 test('the complete published catalogue is preserved',()=>{assert.ok(snapshot.data.registry.length>=17);assert.deepEqual(validateSnapshot(snapshot.data).registry.map(a=>a.id),snapshot.data.registry.map(a=>a.id));assert.equal(matchApps(snapshot.data.registry).length,snapshot.data.registry.length)});
@@ -30,7 +30,7 @@ test('the new Android build has no legacy interface or UI asset imports',()=>{co
 test('publisher declarations are complete and do not treat N/A as evidence', async () => {
  const {DECLARATIONS,validateDeclarations}=await import('../runtime/declarations.mjs');
  const {fact,evidence}=await import('../runtime/catalogue.mjs');
- const snapshot=JSON.parse(fs.readFileSync(new URL('../content/catalogue-snapshot.json',import.meta.url)));
+ const snapshot=JSON.parse(fs.readFileSync(new URL('../content/materials2/web.json',import.meta.url)));
  assert.deepEqual(Object.keys(snapshot.data.appMetadata.apps).sort(),snapshot.data.registry.map(app=>app.id).sort());
  for(const metadata of Object.values(snapshot.data.appMetadata.apps))validateDeclarations(metadata.declarations);
  const unknown=Object.fromEntries(Object.keys(DECLARATIONS).map(key=>[key,'n/a']));
@@ -91,4 +91,18 @@ test('browser platform preference uses actual published downloads',async()=>{
  assert.equal(preferredDownload([],'windows'),null);
  assert.equal(platformName('linux'),'Linux');
  assert.equal(comparison(app,[],{},'windows').size,'Windows · 2 KB');
+});
+
+test('Materials 2 fronts share apps and the retired feed retains the sunset notice', () => {
+  for (const platform of ['web', 'android', 'tv', 'wear']) {
+    const front = read('materials2/' + platform + '.json').data;
+    assert.equal(front.materials.platform, platform);
+    assert.deepEqual(front.registry, snapshot.data.registry);
+  }
+  const deployment = JSON.parse(fs.readFileSync(new URL('../../web/deployment.json', import.meta.url)));
+  if (deployment.legacyE3Retired) {
+    const legacy = validateSnapshot(read('catalogue-snapshot.json').data);
+    assert.deepEqual(legacy.registry, []);
+    assert.ok(legacy.announcements.some(notice => notice.id === 'clover-store-windows-sunset'));
+  }
 });

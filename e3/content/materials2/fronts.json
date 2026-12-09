@@ -1,26 +1,26 @@
 {
   "web": {
     "headline": "Find your next app",
-    "accent": "#ffcf75",
-    "surface": "#362a1d",
+    "accent": "#b5e2ff",
+    "surface": "#334a69",
     "featuredCount": 12
   },
   "android": {
     "headline": "Discover apps",
-    "accent": "#ffcf75",
-    "surface": "#362a1d",
+    "accent": "#b5e2ff",
+    "surface": "#334a69",
     "featuredCount": 8
   },
   "tv": {
     "headline": "Apps for your TV",
-    "accent": "#ffd98b",
-    "surface": "#362a1d",
+    "accent": "#bbdeff",
+    "surface": "#334a69",
     "featuredCount": 10
   },
   "wear": {
     "headline": "Clover Store",
-    "accent": "#ffcf75",
-    "surface": "#362a1d",
+    "accent": "#b5e2ff",
+    "surface": "#334a69",
     "featuredCount": 8
   }
 }

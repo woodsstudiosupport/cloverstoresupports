@@ -1,5 +1,6 @@
 package com.woodsstudio.clover.watch;
 
+import android.animation.ArgbEvaluator;
 import android.app.Activity;
 import android.content.SharedPreferences;
 import android.content.Intent;
@@ -46,9 +47,10 @@ import java.util.concurrent.Executors;
 public final class CatalogueActivity extends Activity {
     private static final String FEED = "https://raw.githubusercontent.com/woodsstudiosupport/"
             + "cloverstoresupports/main/e3/content/materials2/wear.json";
-    private int accent = 0xffc7aeff;
-    private int surface = 0xff221b2f;
+    private int accent = 0xffb5e2ff;
+    private int surface = 0xff334a69;
     private String headline = "Clover Store";
+    private final ArgbEvaluator colors = new ArgbEvaluator();
     private static final int MAX_BYTES = 4 * 1024 * 1024;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private List<Listing> listings = new ArrayList<>();
@@ -91,8 +93,8 @@ public final class CatalogueActivity extends Activity {
         headlineView = addText(content, headline, 25, accent);
         statusView = addText(content, homeStatus(), 12, Color.LTGRAY);
         Button browse = action("Browse apps", this::showCatalogue);
-        browse.setTextColor(0xff221608);
-        browse.setBackgroundTintList(ColorStateList.valueOf(accent));
+        browse.setTextColor(0xff132333);
+        browse.setBackground(glassButton(true));
         refreshButton = action("Refresh catalogue", this::refresh);
         refreshButton.setEnabled(!refreshing);
         sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
@@ -148,8 +150,8 @@ public final class CatalogueActivity extends Activity {
         addText(content, listing.name, 22, accent);
         if (!listing.developer.isEmpty()) addText(content, listing.developer, 13, Color.LTGRAY);
         Button open = action("Open on Phone", () -> openOnPhone(listing.id));
-        open.setTextColor(0xff221608);
-        open.setBackgroundTintList(ColorStateList.valueOf(accent));
+        open.setTextColor(0xff132333);
+        open.setBackground(glassButton(true));
     }
 
     private void openOnPhone(String id) {
@@ -191,7 +193,7 @@ public final class CatalogueActivity extends Activity {
     private void createScreen() {
         ScrollView scroll = new ScrollView(this);
         screen = scroll;
-        scroll.setBackgroundColor(surface);
+        scroll.setBackground(glassBackdrop());
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         content = new LinearLayout(this);
@@ -222,19 +224,35 @@ public final class CatalogueActivity extends Activity {
         Button button = new Button(this);
         button.setText(label);
         button.setTextSize(13);
-        button.setTextColor(0xfff6ead5);
+        button.setTextColor(0xfff4f8ff);
         button.setAllCaps(false);
         button.setMinHeight(dp(48));
-        GradientDrawable surface = new GradientDrawable();
-        surface.setColor(0xff3c3124);
-        surface.setCornerRadius(dp(12));
-        button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30ffffff), surface, null));
+        button.setBackground(glassButton(false));
         LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         row.setMargins(0, dp(3), 0, dp(3));
         button.setLayoutParams(row);
         button.setOnClickListener(view -> click.run());
         return button;
+    }
+
+    private GradientDrawable glassBackdrop() {
+        return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{
+                mix(0xff101721, surface, .38f), 0xff101721
+        });
+    }
+
+    private RippleDrawable glassButton(boolean primary) {
+        int base = primary ? accent : mix(0xff202e40, surface, .35f);
+        GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{mix(base, Color.WHITE, primary ? .30f : .15f), base});
+        glass.setCornerRadius(dp(16));
+        glass.setStroke(dp(1), mix(base, Color.WHITE, .22f));
+        return new RippleDrawable(ColorStateList.valueOf(0x30ffffff), glass, null);
+    }
+
+    private int mix(int from, int to, float amount) {
+        return (int) colors.evaluate(amount, from, to);
     }
 
     private Button action(String label, Runnable click) {
@@ -274,7 +292,7 @@ public final class CatalogueActivity extends Activity {
                     else if (detail == null) {
                         headlineView.setText(headline);
                         headlineView.setTextColor(accent);
-                        screen.setBackgroundColor(surface);
+                        screen.setBackground(glassBackdrop());
                         updateSunset();
                     }
                 });

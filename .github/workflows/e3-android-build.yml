@@ -1,7 +1,7 @@
 name: Build Clover Store Materials 2
 on:
   push:
-    branches: [e3/32-watches, materials/2]
+    branches: [e3/32-watches, materials/2, materials/storefront-rebuild]
   pull_request:
     paths: ["e3/**", ".github/workflows/e3-android-build.yml"]
   workflow_dispatch:
@@ -33,9 +33,9 @@ jobs:
       - name: Get bundletool
         run: curl --fail --location --retry 2 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
       - name: Build and validate unsigned Android and TV AAB
-        run: python3 e3/android/build.py --bundletool "$RUNNER_TEMP/bundletool.jar" --output dist/CloverStore-Android-TV-3.0.0-unsigned.aab
+        run: python3 e3/android/build.py --bundletool "$RUNNER_TEMP/bundletool.jar" --output dist/CloverStore-Android-TV-3.1.0-unsigned.aab
       - name: Build and validate unsigned Wear OS AAB
-        run: python3 e3/android/build.py --wear --bundletool "$RUNNER_TEMP/bundletool.jar" --output dist/CloverStore-Wear-3.0.0-unsigned.aab
+        run: python3 e3/android/build.py --wear --bundletool "$RUNNER_TEMP/bundletool.jar" --output dist/CloverStore-Wear-3.1.0-unsigned.aab
       - uses: actions/upload-artifact@v4
         with:
           name: CloverStore-Android-and-Wear-unsigned

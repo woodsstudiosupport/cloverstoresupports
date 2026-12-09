@@ -65,6 +65,7 @@ public final class CatalogueActivity extends Activity {
     private String query = "";
     private String status = "Bundled catalogue";
     private Listing detail;
+    private boolean browsing;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -79,19 +80,34 @@ public final class CatalogueActivity extends Activity {
                 status = "Catalogue unavailable";
             }
         }
-        showCatalogue();
+        showHome();
         refresh();
+    }
+
+    private void showHome() {
+        detail = null;
+        browsing = false;
+        createScreen();
+        headlineView = addText(content, headline, 25, accent);
+        statusView = addText(content, homeStatus(), 12, Color.LTGRAY);
+        Button browse = action("Browse apps", this::showCatalogue);
+        browse.setTextColor(0xff221608);
+        browse.setBackgroundTintList(ColorStateList.valueOf(accent));
+        refreshButton = action("Refresh catalogue", this::refresh);
+        refreshButton.setEnabled(!refreshing);
+        sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
+        updateSunset();
+    }
+
+    private String homeStatus() {
+        return listings.size() + (listings.size() == 1 ? " app" : " apps") + " · " + status;
     }
 
     private void showCatalogue() {
         detail = null;
+        browsing = true;
         createScreen();
-        headlineView = addText(content, headline, 22, accent);
-        statusView = addText(content, status, 12, Color.LTGRAY);
-        sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
-        updateSunset();
-        refreshButton = action("Refresh", this::refresh);
-        refreshButton.setEnabled(!refreshing);
+        addText(content, "Browse apps", 22, accent);
         EditText search = new EditText(this);
         search.setSingleLine(true);
         search.setTextSize(14);
@@ -132,7 +148,7 @@ public final class CatalogueActivity extends Activity {
         addText(content, listing.name, 22, accent);
         if (!listing.developer.isEmpty()) addText(content, listing.developer, 13, Color.LTGRAY);
         Button open = action("Open on Phone", () -> openOnPhone(listing.id));
-        open.setTextColor(0xff1b260f);
+        open.setTextColor(0xff221608);
         open.setBackgroundTintList(ColorStateList.valueOf(accent));
     }
 
@@ -206,12 +222,12 @@ public final class CatalogueActivity extends Activity {
         Button button = new Button(this);
         button.setText(label);
         button.setTextSize(13);
-        button.setTextColor(accent);
+        button.setTextColor(0xfff6ead5);
         button.setAllCaps(false);
         button.setMinHeight(dp(48));
         GradientDrawable surface = new GradientDrawable();
-        surface.setColor(0xff34392d);
-        surface.setCornerRadius(dp(24));
+        surface.setColor(0xff3c3124);
+        surface.setCornerRadius(dp(12));
         button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30ffffff), surface, null));
         LinearLayout.LayoutParams row = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -254,12 +270,12 @@ public final class CatalogueActivity extends Activity {
                     applySnapshot(next);
                     refreshing = false;
                     updateStatus("Catalogue up to date");
-                    if (detail == null) {
+                    if (detail == null && browsing) showResults();
+                    else if (detail == null) {
                         headlineView.setText(headline);
                         headlineView.setTextColor(accent);
                         screen.setBackgroundColor(surface);
                         updateSunset();
-                        showResults();
                     }
                 });
             } catch (IOException | JSONException error) {
@@ -276,8 +292,8 @@ public final class CatalogueActivity extends Activity {
 
     private void updateStatus(String message) {
         status = message;
-        if (detail == null) {
-            statusView.setText(status);
+        if (detail == null && !browsing) {
+            statusView.setText(homeStatus());
             refreshButton.setEnabled(!refreshing);
         }
     }
@@ -343,6 +359,7 @@ public final class CatalogueActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (detail != null) showCatalogue();
+        else if (browsing) showHome();
         else super.onBackPressed();
     }
 

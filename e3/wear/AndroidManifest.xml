@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="3614621" android:versionName="3.0.0">
+    android:versionCode="3614631" android:versionName="3.1.0">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="36"/>
     <uses-feature android:name="android.hardware.type.watch"/>
     <uses-permission android:name="android.permission.INTERNET"/>

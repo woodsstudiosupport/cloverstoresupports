@@ -7,3 +7,7 @@ dist/
 *.keystore
 *.pem
 __pycache__/
+
+.gradle/
+wear/build/
+local.properties

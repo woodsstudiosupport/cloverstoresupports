@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "2c2b55d060342a25923de46518d9ffb6547ffd66",
-  "generatedAt": "2026-12-09T07:59:04.410603+00:00",
+  "sourceRevision": "a3e4f571b127323e0e0daff70f9eb788fc983920",
+  "generatedAt": "2026-12-09T08:07:45.359733+00:00",
   "data": {
     "registry": [
       {
@@ -590,7 +590,6 @@
         "id": "e3-system-maintenance",
         "developerId": "woods-studio",
         "appIds": [
-          "com.woodsstudio.android.store",
           "com.woodsstudio.windows.store.e3"
         ],
         "title": "⚠️ Service Outtage",

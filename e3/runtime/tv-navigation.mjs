@@ -30,6 +30,12 @@ export function enableTVNavigation(root) {
     }
     event.preventDefault();
     const [dx, dy] = direction;
+    if (dx && current.matches('.tv-card') && current.parentElement?.matches('[data-shelf]')) {
+      const neighbour = dx > 0 ? current.nextElementSibling : current.previousElementSibling;
+      neighbour?.focus({preventScroll:true});
+      neighbour?.scrollIntoView({block:'nearest',inline:'nearest'});
+      return;
+    }
     const from = current.getBoundingClientRect();
     let target, best = Infinity;
     for (const option of options) {

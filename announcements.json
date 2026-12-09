@@ -13,7 +13,6 @@
     "id": "e3-system-maintenance",
     "developerId": "woods-studio",
     "appIds": [
-      "com.woodsstudio.android.store",
       "com.woodsstudio.windows.store.e3"
     ],
     "title": "⚠️ Service Outtage",

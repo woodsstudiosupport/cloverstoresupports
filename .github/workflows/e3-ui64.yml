@@ -1,7 +1,7 @@
 name: Build E3.UI64 Windows preview
 on:
   push:
-    branches: [e3/ui64-preview]
+    branches: [e3/ui64-preview, e3/windows-sunset]
   workflow_dispatch:
 permissions:
   contents: read

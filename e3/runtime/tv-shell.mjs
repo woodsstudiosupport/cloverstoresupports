@@ -31,7 +31,18 @@ export function tvHome({apps, headline, shelfSize, saved, recent, picks, fileFor
     shelf('picks','For you',picks)+shelf('catalogue','Browse apps',apps);
 }
 
-export function tvShell({page, body, escape, logo}) {
-  const tabs = [['discover','Home'],['explore','Browse'],['library','Saved'],['updates','Updates'],['downloads','Downloads'],['storage','Storage'],['settings','Settings']];
-  return `<div class="e3-shell tv-shell store-tv"><aside class="tv-header store-tv-rail"><img src="${escape(logo)}" alt="Clover Store"><nav aria-label="TV navigation">${tabs.map(([id,title])=>`<a href="#/${id}" ${id===page?'aria-current="page"':''}>${title}</a>`).join('')}</nav></aside><main id="e3-main"><div class="e3-page">${body}</div></main></div>`;
+export function tvShell({page, body, escape, logo, icon}) {
+  const tabs = [
+    ['discover','Home','discover'], ['explore','Browse','search'], ['library','Saved','library'],
+    ['updates','Updates','updates'], ['downloads','Downloads','download'],
+    ['storage','Storage','download'], ['settings','Settings','settings'],
+  ];
+  const dock = tabs.map(([id, title, symbol]) =>
+    `<a href="#/${id}" ${page===id?'aria-current="page"':''}>${icon(symbol)}<span>${title}</span></a>`
+  ).join('');
+  return `<div class="e3-shell tv-shell store-tv remote-store">
+    <header class="remote-brand"><img src="${escape(logo)}" alt="">Clover Store</header>
+    <main id="e3-main"><div class="e3-page">${body}</div></main>
+    <nav class="remote-dock" data-remote-dock aria-label="TV navigation">${dock}</nav>
+  </div>`;
 }

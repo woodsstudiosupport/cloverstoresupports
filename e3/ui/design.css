@@ -776,3 +776,99 @@ html[data-materials="2"][data-client][data-form-factor="tv"] .store-tv :is(butto
     border:2px solid Highlight;
   }
 }
+
+/* Android navigation */
+@media(max-width:760px) {
+  [data-client="arm"] .store-bottom {
+    width:min(440px,calc(100% - 18px));
+    justify-self:center;
+    margin:0 0 max(8px,env(safe-area-inset-bottom));
+    padding:5px;
+    border:1px solid var(--glass-edge);
+    border-radius:999px;
+    box-shadow:var(--glass-shadow),inset 0 1px var(--glass-top);
+  }
+  [data-client="arm"] .store-bottom a {border-radius:999px}
+}
+html[data-materials="2"][data-client][data-form-factor="tv"] .remote-store {
+  grid-template:"tv-brand" 64px "tv-main" minmax(0,1fr) "tv-dock" auto / minmax(0,1fr);
+  padding:0;
+}
+.remote-brand {
+  grid-area:tv-brand;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:0 5vw;
+  font-weight:700;
+}
+.remote-brand img {width:34px;height:34px;border-radius:9px}
+html[data-materials="2"][data-client][data-form-factor="tv"] .remote-store #e3-main {
+  padding:12px 5vw 18px;
+}
+.remote-store .e3-page {padding-bottom:32px}
+.remote-dock {
+  grid-area:tv-dock;
+  display:flex;
+  justify-self:center;
+  max-width:94vw;
+  gap:6px;
+  padding:7px;
+  margin:0 0 14px;
+  border-radius:999px;
+  background:var(--glass-bar);
+  border:1px solid var(--glass-edge);
+  box-shadow:var(--glass-shadow),inset 0 1px var(--glass-top);
+}
+.remote-dock a {
+  display:flex;
+  padding:7px clamp(6px,1.5vw,20px);
+  min-height:45px;
+  align-items:center;
+  gap:7px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.remote-dock a[aria-current="page"] {background:var(--accent);color:var(--accent-ink)}
+.remote-dock a:focus {outline-offset:1px!important}
+.remote-query {
+  margin:10px 0;
+  padding:10px 14px;
+  min-height:45px;
+  border:1px solid var(--glass-edge);
+  border-radius:12px;
+  background:var(--raised);
+}
+.remote-keyboard {
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  gap:7px;
+  padding:6px;
+}
+.remote-keyboard .e3-button {min-width:0;padding:4px;border-radius:8px}
+.remote-keyboard-actions {display:flex;flex-wrap:wrap;gap:8px;padding:12px 6px 0}
+@media(max-width:700px) {
+  .remote-dock {gap:2px}
+  .remote-dock a {flex-direction:column;gap:2px;font-size:clamp(.63rem,1.75vw,.9rem)}
+  .remote-dock svg {width:16px;height:16px}
+}
+@media(min-width:761px) {
+  html[data-materials="2"][data-client="arm"] .storefront-frame {
+    grid-template:"bar" 68px "content" minmax(0,1fr) "dock" auto / minmax(0,1fr);
+  }
+  [data-client="arm"] .store-sidebar {display:none}
+  [data-client="arm"] .store-toolbar .store-wordmark {display:flex;margin-right:20px}
+  [data-client="arm"] .store-bottom {
+    grid-area:dock;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    width:min(500px,calc(100% - 24px));
+    justify-self:center;
+    margin:0 0 max(10px,env(safe-area-inset-bottom));
+    padding:6px;
+    border:1px solid var(--glass-edge);
+    border-radius:999px;
+    box-shadow:var(--glass-shadow);
+  }
+  [data-client="arm"] .store-bottom a {justify-content:center;border-radius:999px}
+}

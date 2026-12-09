@@ -11,21 +11,40 @@ namespace CloverStore.UI64;
 internal static class Program
 {
     [STAThread]
-    public static int Main(string[] args)
+    public static int Main()
     {
         if (!OperatingSystem.IsWindows() || RuntimeInformation.OSArchitecture != Architecture.X64 ||
             RuntimeInformation.ProcessArchitecture != Architecture.X64)
             return 1;
 
-        var route = args.FirstOrDefault() switch
-        {
-            "--updates" => "updates",
-            "--downloads" => "downloads",
-            "--installed" => "installed",
-            _ => "discover"
-        };
         var app = new Application();
-        return app.Run(new StoreWindow(route));
+        return app.Run(new SunsetWindow());
+    }
+}
+
+internal sealed class SunsetWindow : Window
+{
+    internal const string Notice =
+        "Windows platforms for Appearance3 & Experience3 are being Sunsetted. A new version called Materials will be released early 2027";
+
+    public SunsetWindow()
+    {
+        Title = "Clover Store";
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/Store.ico"));
+        Width = 560;
+        SizeToContent = SizeToContent.Height;
+        ResizeMode = ResizeMode.NoResize;
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Background = SystemColors.WindowBrush;
+        Content = new TextBlock
+        {
+            Text = Notice,
+            Margin = new Thickness(36),
+            Foreground = SystemColors.WindowTextBrush,
+            FontSize = 22,
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap
+        };
     }
 }
 

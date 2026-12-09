@@ -7,9 +7,9 @@
     <PlatformTarget>x64</PlatformTarget>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Version>2.1.0</Version>
-    <FileVersion>2.1.0.12764</FileVersion>
-    <InformationalVersion>2.1 E3.UI64 Build 1276471</InformationalVersion>
+    <Version>2.1.1</Version>
+    <FileVersion>2.1.1.12764</FileVersion>
+    <InformationalVersion>2.1.1 E3.UI64 Build 1276472</InformationalVersion>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>CloverStore.UI64</AssemblyName>
     <ApplicationIcon>Assets/Store.ico</ApplicationIcon>

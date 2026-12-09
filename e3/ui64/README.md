@@ -2,6 +2,13 @@
 
 E3.UI64 is the Windows x64 host for the same E3 interface and public GitHub catalogue used by E3.HTML and E3.ARM. It ships the E3 interface with the application and uses the shared GitHub snapshot refresh for catalogue data. Client changes are delivered through a new Windows build. The host checks the operating system and process architecture at launch.
 
+## 2.1.1 · Windows sunset notice
+
+This build opens a native notice before any storefront or download service
+starts. It shows the same notice offline and when launched from an existing
+shortcut. Closing the notice exits Clover Store. Install this build to replace
+an older copy, whose GitHub appearance feed applies only palette colours.
+
 ## Build
 
 On an x64 Windows PC with the .NET 8 SDK and Microsoft Edge WebView2 Runtime:

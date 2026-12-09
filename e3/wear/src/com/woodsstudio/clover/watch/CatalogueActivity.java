@@ -54,6 +54,8 @@ public final class CatalogueActivity extends Activity {
     private LinearLayout content;
     private LinearLayout results;
     private TextView statusView;
+    private TextView sunsetView;
+    private String sunsetMessage = "";
     private Button refreshButton;
     private boolean refreshing;
     private String query = "";
@@ -64,11 +66,11 @@ public final class CatalogueActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("catalogue", MODE_PRIVATE);
         try {
-            listings = parse(prefs.getString("snapshot", ""));
+            applySnapshot(parse(prefs.getString("snapshot", "")));
             status = "Saved catalogue";
         } catch (JSONException noCache) {
             try (InputStream bundled = getAssets().open("catalogue-snapshot.json")) {
-                listings = parse(read(bundled));
+                applySnapshot(parse(read(bundled)));
             } catch (IOException | JSONException invalidBundle) {
                 status = "Catalogue unavailable";
             }
@@ -82,6 +84,8 @@ public final class CatalogueActivity extends Activity {
         createScreen();
         addText(content, "Clover Store", 22, ACCENT);
         statusView = addText(content, status, 12, Color.LTGRAY);
+        sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
+        updateSunset();
         refreshButton = action("Refresh", this::refresh);
         refreshButton.setEnabled(!refreshing);
         EditText search = new EditText(this);
@@ -238,14 +242,17 @@ public final class CatalogueActivity extends Activity {
                 try (InputStream stream = connection.getInputStream()) {
                     raw = read(stream);
                 }
-                List<Listing> next = parse(raw);
+                Snapshot next = parse(raw);
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
                     prefs.edit().putString("snapshot", raw).apply();
-                    listings = next;
+                    applySnapshot(next);
                     refreshing = false;
                     updateStatus("Catalogue up to date");
-                    if (detail == null) showResults();
+                    if (detail == null) {
+                        updateSunset();
+                        showResults();
+                    }
                 });
             } catch (IOException | JSONException error) {
                 runOnUiThread(() -> {
@@ -277,10 +284,23 @@ public final class CatalogueActivity extends Activity {
         return new String(output.toByteArray(), StandardCharsets.UTF_8);
     }
 
-    private static List<Listing> parse(String raw) throws JSONException {
+    private void applySnapshot(Snapshot snapshot) {
+        listings = snapshot.listings();
+        sunsetMessage = snapshot.sunsetMessage();
+    }
+
+    private void updateSunset() {
+        sunsetView.setText(sunsetMessage);
+        sunsetView.setVisibility(sunsetMessage.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+    }
+
+    private record Snapshot(List<Listing> listings, String sunsetMessage) {}
+
+    private static Snapshot parse(String raw) throws JSONException {
         JSONObject snapshot = new JSONObject(raw);
         if (snapshot.getInt("schemaVersion") != 1) throw new JSONException("Unsupported catalogue");
-        JSONArray registry = snapshot.getJSONObject("data").getJSONArray("registry");
+        JSONObject data = snapshot.getJSONObject("data");
+        JSONArray registry = data.getJSONArray("registry");
         List<Listing> rows = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (int i = 0; i < registry.length(); i++) {
@@ -290,7 +310,16 @@ public final class CatalogueActivity extends Activity {
             if (id.trim().isEmpty() || name.trim().isEmpty() || !ids.add(id)) throw new JSONException("Invalid app listing");
             rows.add(new Listing(id, name, row.optString("developer", "")));
         }
-        return rows;
+        JSONArray announcements = data.optJSONArray("announcements");
+        if (announcements != null) {
+            for (int i = 0; i < announcements.length(); i++) {
+                JSONObject notice = announcements.optJSONObject(i);
+                if (notice != null && "clover-store-windows-sunset".equals(notice.optString("id"))) {
+                    return new Snapshot(rows, notice.optString("body", ""));
+                }
+            }
+        }
+        return new Snapshot(rows, "");
     }
 
     @Override public void onBackPressed() {

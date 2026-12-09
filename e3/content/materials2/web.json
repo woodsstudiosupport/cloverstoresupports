@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "29d2262445bfdc589c026db43d901a80b2132d3d",
-  "generatedAt": "2026-12-09T08:24:04.470917+00:00",
+  "sourceRevision": "eea5abc063150cc3990f1ac2374e77bbae69735f",
+  "generatedAt": "2026-12-09T08:27:13.829525+00:00",
   "data": {
     "registry": [
       {
@@ -896,8 +896,8 @@
     "materials": {
       "platform": "web",
       "headline": "Find your next app",
-      "accent": "#ffcf75",
-      "surface": "#362a1d",
+      "accent": "#b5e2ff",
+      "surface": "#334a69",
       "featuredCount": 12
     }
   }

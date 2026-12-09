@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "67c48649c8fdfd1aa2bd43d77ea7adf9580a1e46",
-  "generatedAt": "2026-12-09T08:15:03.006735+00:00",
+  "sourceRevision": "11ee252f4ed10e894face4f18d6bb51d00993ea2",
+  "generatedAt": "2026-12-09T08:19:45.488121+00:00",
   "data": {
     "registry": [
       {
@@ -896,8 +896,8 @@
     "materials": {
       "platform": "tv",
       "headline": "Apps for your TV",
-      "accent": "#b7a0ff",
-      "surface": "#1d172b",
+      "accent": "#ffd98b",
+      "surface": "#362a1d",
       "featuredCount": 10
     }
   }

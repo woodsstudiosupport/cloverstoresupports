@@ -19,7 +19,13 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -90,12 +96,17 @@ public final class CatalogueActivity extends Activity {
         detail = null;
         browsing = false;
         createScreen();
-        headlineView = addText(content, headline, 25, accent);
+        ImageView emblem = new ImageView(this);
+        emblem.setImageResource(getResources().getIdentifier("store_icon", "mipmap", getPackageName()));
+        emblem.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        emblem.setBackground(roundSurface(mix(surface, accent, .3f), dp(24)));
+        emblem.setClipToOutline(true);
+        LinearLayout.LayoutParams emblemSize = new LinearLayout.LayoutParams(dp(48), dp(48));
+        emblemSize.gravity = Gravity.CENTER_HORIZONTAL;
+        content.addView(emblem, emblemSize);
+        headlineView = addText(content, headline, 23, accent);
         statusView = addText(content, homeStatus(), 12, Color.LTGRAY);
-        Button browse = action("Browse apps", this::showCatalogue);
-        browse.setTextColor(0xff132333);
-        browse.setBackground(glassButton(true));
-        refreshButton = action("Refresh catalogue", this::refresh);
+        refreshButton = action("Refresh", this::refresh);
         refreshButton.setEnabled(!refreshing);
         sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
         updateSunset();
@@ -114,6 +125,9 @@ public final class CatalogueActivity extends Activity {
         search.setSingleLine(true);
         search.setTextSize(14);
         search.setHint("Find an app");
+        search.setGravity(Gravity.CENTER);
+        search.setPadding(dp(10), dp(8), dp(10), dp(8));
+        search.setBackground(roundSurface(mix(surface, 0xff101721, .4f), dp(22)));
         search.setText(query);
         content.addView(search);
         search.addTextChangedListener(new TextWatcher() {
@@ -205,14 +219,63 @@ public final class CatalogueActivity extends Activity {
         content.setFocusableInTouchMode(true);
         scroll.addView(content, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        setContentView(scroll);
+        if (detail == null) {
+            FrameLayout root = new FrameLayout(this);
+            root.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+            int inset = round ? Math.round(width * .12f) : dp(6);
+            int dockWidth = round ? Math.round(width * .69f) : width - dp(32);
+            content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(),
+                    dp(49) + inset);
+            LinearLayout dock = new LinearLayout(this);
+            dock.setOrientation(LinearLayout.HORIZONTAL);
+            dock.setPadding(dp(3), 0, dp(3), 0);
+            dock.setBackground(roundSurface(0xff23384c, dp(24)));
+            addDockButton(dock, "Home", !browsing, this::showHome);
+            addDockButton(dock, "Apps", browsing, this::showCatalogue);
+            FrameLayout.LayoutParams dockPosition = new FrameLayout.LayoutParams(dockWidth, dp(44),
+                    Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            dockPosition.bottomMargin = inset;
+            root.addView(dock, dockPosition);
+            setContentView(root);
+        } else {
+            setContentView(scroll);
+        }
         content.requestFocus();
+    }
+
+    private void addDockButton(LinearLayout dock, String title, boolean selected, Runnable action) {
+        Button tab = button(title, action);
+        tab.setSelected(selected);
+        tab.setMinHeight(dp(44));
+        tab.setPadding(dp(2), 0, dp(2), 0);
+        tab.setBackground(roundSurface(selected ? accent : 0xff23384c, dp(24)));
+        if (selected) tab.setTextColor(0xff132333);
+        dock.addView(tab, new LinearLayout.LayoutParams(0, -1, 1));
+    }
+
+    @Override public boolean onGenericMotionEvent(MotionEvent event) {
+        if (screen != null && event.getActionMasked() == MotionEvent.ACTION_SCROLL
+                && event.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER)) {
+            float ticks = -event.getAxisValue(MotionEvent.AXIS_SCROLL);
+            int distance = Math.round(ticks * ViewConfiguration.get(this).getScaledVerticalScrollFactor());
+            screen.scrollBy(0, distance);
+            return true;
+        }
+        return super.onGenericMotionEvent(event);
+    }
+
+    private GradientDrawable roundSurface(int color, int radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(radius);
+        return shape;
     }
 
     private TextView addText(LinearLayout parent, String value, int size, int color) {
         TextView text = new TextView(this);
         text.setText(value);
         text.setTextSize(size);
+        text.setGravity(Gravity.CENTER);
         if (size >= 20) text.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         text.setTextColor(color);
         text.setPadding(dp(4), dp(4), dp(4), dp(6));
@@ -246,7 +309,7 @@ public final class CatalogueActivity extends Activity {
         int base = primary ? accent : mix(0xff202e40, surface, .35f);
         GradientDrawable glass = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{mix(base, Color.WHITE, primary ? .30f : .15f), base});
-        glass.setCornerRadius(dp(16));
+        glass.setCornerRadius(dp(24));
         glass.setStroke(dp(1), mix(base, Color.WHITE, .22f));
         return new RippleDrawable(ColorStateList.valueOf(0x30ffffff), glass, null);
     }

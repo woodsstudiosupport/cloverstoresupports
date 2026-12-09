@@ -18,6 +18,11 @@ export function focusTV(root) {
 export function enableTVNavigation(root) {
   document.documentElement.dataset.formFactor = 'tv';
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || event.key === 'BrowserBack' || event.key === 'GoBack') {
+      event.preventDefault();
+      window.dispatchEvent(new Event('e3:navigation.back'));
+      return;
+    }
     const direction = directions[event.key];
     if (!direction || event.defaultPrevented) return;
     const current = document.activeElement;
@@ -30,7 +35,8 @@ export function enableTVNavigation(root) {
     }
     event.preventDefault();
     const [dx, dy] = direction;
-    if (dx && current.matches('.tv-card') && current.parentElement?.matches('[data-shelf]')) {
+    const horizontalGroup = current.closest('[data-remote-dock], [data-shelf]');
+    if (dx && horizontalGroup && horizontalGroup === current.parentElement) {
       const neighbour = dx > 0 ? current.nextElementSibling : current.previousElementSibling;
       neighbour?.focus({preventScroll:true});
       neighbour?.scrollIntoView({block:'nearest',inline:'nearest'});

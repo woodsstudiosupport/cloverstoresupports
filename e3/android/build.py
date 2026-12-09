@@ -38,8 +38,8 @@ def main():
     if args.bundletool:
         java = Path(env['JAVA_HOME']) / 'bin/java' if 'JAVA_HOME' in env else 'java'
         subprocess.run([java, '-jar', args.bundletool, 'validate', f'--bundle={bundle}'], check=True)
-    output = args.output or E3 / ('CloverStore-Wear-3.1.1-unsigned.aab' if args.wear
-                                 else 'CloverStore-Android-TV-3.1.1-unsigned.aab')
+    output = args.output or E3 / ('CloverStore-Wear-3.1.2-unsigned.aab' if args.wear
+                                 else 'CloverStore-Android-TV-3.1.2-unsigned.aab')
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.resolve() != bundle.resolve():
         shutil.copyfile(bundle, output)

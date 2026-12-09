@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.woodsstudio.clover.watch'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.woodsstudio.clover.apps'
+        minSdk 30
+        targetSdk 36
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = [layout.buildDirectory.dir('watch-res')]
+            assets.srcDir layout.buildDirectory.dir('watch-assets')
+        }
+    }
+}
+
+tasks.register('stageWatchResources', Sync) {
+    into layout.buildDirectory.dir('watch-res')
+    from('../android/res') {
+        include 'mipmap-*/store_icon.*', 'drawable-nodpi/store_foreground.png'
+    }
+}
+
+tasks.register('stageWatchAssets', Sync) {
+    into layout.buildDirectory.dir('watch-assets')
+    from('../content/catalogue-snapshot.json')
+}
+
+tasks.named('preBuild') { dependsOn 'stageWatchResources', 'stageWatchAssets' }
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+    implementation 'androidx.wear:wear-remote-interactions:1.2.0'
+}

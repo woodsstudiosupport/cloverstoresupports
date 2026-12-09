@@ -40,7 +40,21 @@ public final class MainActivity extends Activity {
   store.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){if(fileCallback!=null)fileCallback.onReceiveValue(null);fileCallback=cb;try{Intent i=p.createIntent();i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,41);return true;}catch(Exception e){fileCallback=null;cb.onReceiveValue(null);return false;}}});
   store.setDownloadListener((url,ua,disposition,mime,size)->{if(NativePolicy.https(url))openWebsite(url,true);});root.addView(store,new FrameLayout.LayoutParams(-1,-1));
   if(Build.VERSION.SDK_INT>=30){getWindow().setDecorFitsSystemWindows(false);root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets i=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(i.left,i.top,i.right,i.bottom);return insets;});}
-  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->handleBack());fullscreen();store.loadUrl(HOME);try{network.registerDefaultNetworkCallback(connection);}catch(Exception ignored){}createChannel();checkNetwork();
+  if(Build.VERSION.SDK_INT>=33)getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,()->handleBack());fullscreen();store.loadUrl(storeTarget(getIntent()));try{network.registerDefaultNetworkCallback(connection);}catch(Exception ignored){}createChannel();checkNetwork();
+ }
+ @Override protected void onNewIntent(Intent intent){
+  super.onNewIntent(intent);
+  setIntent(intent);
+  String target=storeTarget(intent);
+  if(!HOME.equals(target)){closeBrowser();store.loadUrl(target);}
+ }
+ String storeTarget(Intent intent){
+  Uri link=intent.getData();
+  if(television||!Intent.ACTION_VIEW.equals(intent.getAction())||link==null
+    ||!"cloverstore".equals(link.getScheme())||!"listing".equals(link.getHost()))return HOME;
+  List<String> parts=link.getPathSegments();
+  if(parts.size()!=1||!parts.get(0).matches("[A-Za-z0-9_.-]{1,200}"))return HOME;
+  return HOME+"#/app/"+parts.get(0);
  }
  WebResourceResponse blocked(){return new WebResourceResponse("text/plain","UTF-8",403,"Blocked",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
  void settings(WebView w){WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setMediaPlaybackRequiresUserGesture(true);s.setSafeBrowsingEnabled(true);CookieManager.getInstance().setAcceptThirdPartyCookies(w,false);}
@@ -59,7 +73,12 @@ public final class MainActivity extends Activity {
  void emit(){}
  void connectE3(){if(e3Port!=null){e3Port.close();e3Port=null;}WebMessagePort[] ports=store.createWebMessageChannel();e3Port=ports[0];e3Port.setWebMessageCallback(new WebMessagePort.WebMessageCallback(){@Override public void onMessage(WebMessagePort port,WebMessage message){if(port==e3Port)dispatchE3(message.getData());}},ui);store.postWebMessage(new WebMessage("{\"type\":\"e3:connect\"}",new WebMessagePort[]{ports[1]}),Uri.parse(ORIGIN));}
  void dispatchE3(String raw){String id="";try{if(raw==null||raw.length()>1048576)throw new IOException("Invalid E3 request");JSONObject request=new JSONObject(raw);id=request.getString("id");if(id.length()>64||request.optInt("protocol")!=1)throw new IOException("Unsupported E3 protocol");JSONObject payload=request.optJSONObject("payload");if(payload==null)payload=new JSONObject();String action=request.getString("action");Object result=JSONObject.NULL;E3Services services=new E3Services();switch(action){
- case "capabilities":result=new JSONObject().put("kind","android").put("runtime","2.2").put("television",television).put("online",online()).put("capabilities",new JSONArray(Arrays.asList("catalogue.read","library.local","downloads.request","packages.install.request","notifications.request","website.open","files.export","files.import")));break;
+ case "capabilities":result=new JSONObject().put("kind","android").put("runtime","2.3.0").put("television",television).put("online",online()).put("capabilities",new JSONArray(Arrays.asList("catalogue.read","library.local","downloads.request","packages.install.request","notifications.request","website.open","files.export","files.import")));break;
+ case "storage.summary": {
+  StatFs volume = new StatFs(getFilesDir().getAbsolutePath());
+  result = new JSONObject().put("free",volume.getAvailableBytes()).put("total",volume.getTotalBytes());
+  break;
+ }
  case "downloads.list":result=new JSONArray(services.downloads());break;
  case "downloads.enqueue":if(!NativePolicy.https(payload.optString("url")))throw new IOException("A secure download URL is required");if(payload.optString("platform").equals("android")&&payload.optBoolean("packageRequired",true)&&!NativePolicy.packageId(payload.optString("package")))throw new IOException("A valid third-party package ID is required");if(!payload.optString("sha256").isEmpty()&&!payload.optString("sha256").matches("[a-fA-F0-9]{64}"))throw new IOException("Invalid checksum");services.enqueue(payload.toString());result=new JSONObject().put("queued",true);break;
  case "downloads.cancel":services.downloadAction("cancel",payload.getString("id"));break;

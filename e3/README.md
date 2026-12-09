@@ -10,7 +10,10 @@ See [E3 Core](docs/E3-CORE.md) for the component contracts, delivered features a
 
 Run `node --test tests/*.test.mjs` from this directory. Serve `index.html` and the `runtime`, `ui` and `content` directories using a normal HTTPS/static development host. There is no Node dependency installation or frontend framework build step.
 
-Android build requirements: JDK 21, SDK platform 36, build-tools 35.0.0 and bundletool 1.18.2. Configure their locations near the top of `android/build.py`, then run `python3 android/build.py`. The output is an unsigned `CloverStore-2.0-E3-foundation-unsigned.aab`. Sign only for testing with the appropriate existing upload key. No production signing keys or credentials are included.
+Android build requirements are Gradle 8.13, JDK 21, SDK platform 36 and Node.js.
+From this directory, run `gradle :android:bundleRelease :wear:bundleRelease` to
+build both targets, or use `python3 android/build.py` with `--wear` for Wear OS.
+The phone and TV target preserves the existing application ID and update path.
 
 ## Editing public content
 
@@ -43,3 +46,24 @@ Publish `edgeone/index.html` as the existing EdgeOne project's root `index.html`
 - Restore `{"tag":"under-upgrades"}` to close the public storefront again. Visitors pick up the change on reload.
 
 For local preview, serve the E3 directory and open its top-level `index.html`. The public launcher and local E3 preview use different entry points. The new Android icon is staged from the checked-in `web/assets/store-icon.png` when a build is explicitly requested.
+
+## Clover Store E3.2
+
+Web, phone, TV and Wear OS share the E3.2 surface and accent colours. The phone
+and TV build retains storage, APK download management and TV QR handoff.
+
+The Android and Wear OS outputs share application ID
+`com.woodsstudio.clover.apps` and belong to one Play listing. Use the mobile track
+for the phone and TV bundle and the Wear OS form-factor track for the watch
+bundle. The watch manifest requires watch hardware, while the phone and TV
+manifest remains compatible with both phones and TVs. Use the same Play app
+signing identity for both outputs.
+
+Wear OS keeps a bundled and cached app browser. Each listing shows the app
+name, publisher and **Open on Phone** action. Handoff requires the matching
+Clover Store update on a connected Android phone. To verify on paired devices,
+install both variants signed by the same key, open a listing on the watch and
+confirm that the same listing opens in Clover Store. Repeat with the phone
+variant removed to verify the watch shows the install-or-update message.
+
+GitHub Actions builds and validates both unsigned bundles.

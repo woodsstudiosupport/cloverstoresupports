@@ -58,12 +58,35 @@ def main():
                      else record['declarations'][key])
             for app_id, record in data['appMetadata']['apps'].items()
         })
-    write(output, {
+    snapshot = {
         'schemaVersion': 1,
         'sourceRevision': revision,
         'generatedAt': datetime.now(timezone.utc).isoformat(),
         'data': data,
-    })
+    }
+    fronts = read(root / 'e3/content/materials2/fronts.json')
+    if set(fronts) != {'web', 'android', 'tv', 'wear'}:
+        raise ValueError('Materials 2 requires one configuration per platform')
+    for platform, front in fronts.items():
+        if (not isinstance(front.get('headline'), str) or not 1 <= len(front['headline']) <= 80
+                or any(not re.fullmatch(r'#[0-9a-fA-F]{6}', front.get(key, ''))
+                       for key in ('accent', 'surface'))
+                or type(front.get('featuredCount')) is not int
+                or not 1 <= front['featuredCount'] <= 30):
+            raise ValueError(f'Invalid Materials 2 front: {platform}')
+        write(output.parent / 'materials2' / (platform + '.json'), {
+            **snapshot, 'data': {**data, 'materials': {'platform': platform, **front}},
+        })
+
+    # A successful empty response also replaces the old app catalogue cache.
+    # Preserve publisher and notice data for existing E3 clients.
+    deployment = read(root / 'web/deployment.json')
+    if deployment.get('legacyE3Retired') is True:
+        snapshot['data'] = {
+            **data, 'registry': [], 'collections': [], 'releases': [],
+            'reviews': {}, 'appMetadata': {'schemaVersion': 1, 'apps': {}},
+        }
+    write(output, snapshot)
 
 
 if __name__ == '__main__':

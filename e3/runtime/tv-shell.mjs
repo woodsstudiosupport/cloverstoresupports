@@ -21,12 +21,12 @@ export function drawHandoff(canvas, url) {
   }
 }
 
-export function tvHome({apps, saved, recent, picks, fileFor, artwork, escape}) {
+export function tvHome({apps, headline, shelfSize, saved, recent, picks, fileFor, artwork, escape}) {
   const featured = apps.find(app => tvSupported(app, fileFor(app))) || apps.find(app => fileFor(app)) || apps[0];
   const byIds = ids => ids.map(id => apps.find(app => app.id === id)).filter(Boolean);
   const shelf = (key, title, rows) => rows.length ? `<section class="tv-shelf"><h2>${title}</h2><div class="tv-shelf-track" data-shelf="${key}">${rows.map(app => `<button class="tv-card" data-action="app" data-id="${escape(app.id)}">${artwork(app)}<strong>${escape(app.name)}</strong><small>${tvSupported(app,fileFor(app)) ? 'TV support declared' : 'TV support unknown'}</small></button>`).join('')}</div></section>` : '';
-  return (featured ? `<section class="tv-feature"><div><p class="eyebrow">CLOVER STORE</p><h1>${escape(featured.name)}</h1><p>${escape(featured.description || '')}</p><button class="e3-button primary" data-action="app" data-id="${escape(featured.id)}">View app</button></div>${artwork(featured,'large')}</section>` : '')+
-    shelf('compatible','Made for this TV',apps.filter(app=>tvSupported(app,fileFor(app))))+
+  return (featured ? `<section class="tv-feature"><div><p class="eyebrow">${escape(headline)}</p><h1>${escape(featured.name)}</h1><p>${escape(featured.description || '')}</p><button class="e3-button primary" data-action="app" data-id="${escape(featured.id)}">View app</button></div>${artwork(featured,'large')}</section>` : '')+
+    shelf('compatible','Made for this TV',apps.filter(app=>tvSupported(app,fileFor(app))).slice(0,shelfSize))+
     shelf('saved','Saved for Later',byIds(saved))+shelf('recent','Continue Discovering',byIds(recent))+
     shelf('picks','For you',picks)+shelf('catalogue','Browse apps',apps);
 }

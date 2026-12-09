@@ -1,9 +1,18 @@
 [
   {
+    "id": "clover-store-windows-sunset",
+    "developerId": "woods-studio",
+    "appIds": [
+      "com.woodsstudio.windows.store.e3"
+    ],
+    "title": "Clover Store for Windows is being sunsetted",
+    "body": "Windows platforms for Appearance3 & Experience3 are being Sunsetted. A new version called Materials will be released early 2027",
+    "publishedAt": "2026-12-09T07:58:00Z"
+  },
+  {
     "id": "e3-system-maintenance",
     "developerId": "woods-studio",
     "appIds": [
-      "com.woodsstudio.android.store",
       "com.woodsstudio.windows.store.e3"
     ],
     "title": "⚠️ Service Outtage",

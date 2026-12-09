@@ -318,3 +318,71 @@ html[data-client="arm"][data-form-factor="tv"] .tv-header {
 [data-client="arm"] .tv-card:focus {
   background: var(--material-state);
 }
+
+/* Materials 2 */
+html[data-materials="2"] {
+  --bg: #15111d;
+  --surface: var(--materials-surface,#201a2b);
+  --raised: color-mix(in srgb,var(--surface) 78%,#a58bc9);
+  --border: #483a58;
+  --text: #f8f1ff;
+  --muted: #d2c2df;
+  --accent: var(--materials-accent,#c7aeff);
+  --accent-ink: #231633;
+}
+html[data-materials="2"][data-mode="light"] {
+  --bg: #f4edf9;
+  --surface: #fffbff;
+  --raised: #e8daf2;
+  --border: #cfbedc;
+  --text: #261b33;
+  --muted: #58486a;
+  --accent: #654293;
+  --accent-ink: #fff;
+}
+html[data-materials="2"][data-accent="violet"] { --accent: #c7aeff; }
+html[data-materials="2"][data-accent="blue"] { --accent: #afd3ff; }
+html[data-materials="2"][data-accent="rose"] { --accent: #ffb1ce; }
+html[data-materials="2"][data-mode="light"][data-accent="violet"] { --accent: #654293; }
+html[data-materials="2"][data-mode="light"][data-accent="blue"] { --accent: #315b87; }
+html[data-materials="2"][data-mode="light"][data-accent="rose"] { --accent: #913d69; }
+[data-materials="2"] .materials-discover {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  margin-bottom: clamp(20px,4vw,48px);
+  padding: clamp(24px,6vw,76px);
+  border-radius: 24px 64px 24px 24px;
+  background: linear-gradient(130deg,var(--material-state),var(--surface) 74%);
+}
+[data-materials="2"] .materials-discover h1 {
+  max-width: 12ch;
+  font: 600 clamp(2.3rem,6.4vw,5.5rem)/.98 system-ui,sans-serif;
+  letter-spacing: -.07em;
+}
+[data-materials="2"] :is(.panel,.app-card,.tv-card) {
+  border-radius: 22px;
+  box-shadow: none;
+}
+[data-materials="2"] .app-card {
+  min-height: 140px;
+}
+[data-materials="2"] .app-grid { gap: 14px; }
+[data-materials="2"] .app-hero {
+  border-radius: 24px 56px 24px 24px;
+  background: linear-gradient(120deg,var(--material-state),var(--surface));
+}
+[data-materials="2"] .tv-feature {
+  border-radius: 22px 58px 22px 22px;
+  background: linear-gradient(115deg,var(--material-state),var(--surface));
+}
+[data-materials="2"] .tv-card:focus {
+  outline-width: 4px;
+  outline-offset: 3px;
+}
+@media (max-width: 540px) {
+  [data-materials="2"] .materials-discover { grid-template-columns: 1fr; border-top-right-radius: 42px; }
+  [data-materials="2"] .app-hero { border-top-right-radius: 36px; }
+}

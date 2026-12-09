@@ -67,3 +67,17 @@ confirm that the same listing opens in Clover Store. Repeat with the phone
 variant removed to verify the watch shows the install-or-update message.
 
 GitHub Actions builds and validates both unsigned bundles.
+
+## Materials 2 delivery
+
+The snapshot workflow publishes Web, Android, TV and Wear OS feeds under
+`content/materials2/`. All four are generated from the same registry. Configure
+platform headlines, colours and featured counts in `content/materials2/fronts.json`.
+The clients validate configuration and retain their last working snapshot or
+the bundled catalogue during a failed refresh. Packaged clients use GitHub
+data and appearance values with locally installed application code.
+
+The existing EdgeOne launcher continues to use the `e3` storefront routing
+key. Once Materials 2 is deployed, set `legacyE3Retired` to true in
+`web/deployment.json` to serve a valid empty catalogue with announcements to
+older E3 clients while the four Materials 2 feeds continue to list apps.

@@ -45,8 +45,10 @@ import java.util.concurrent.Executors;
 
 public final class CatalogueActivity extends Activity {
     private static final String FEED = "https://raw.githubusercontent.com/woodsstudiosupport/"
-            + "cloverstoresupports/main/e3/content/catalogue-snapshot.json";
-    private static final int ACCENT = 0xffc5eb8e;
+            + "cloverstoresupports/main/e3/content/materials2/wear.json";
+    private int accent = 0xffc7aeff;
+    private int surface = 0xff221b2f;
+    private String headline = "Clover Store";
     private static final int MAX_BYTES = 4 * 1024 * 1024;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private List<Listing> listings = new ArrayList<>();
@@ -54,6 +56,8 @@ public final class CatalogueActivity extends Activity {
     private LinearLayout content;
     private LinearLayout results;
     private TextView statusView;
+    private TextView headlineView;
+    private ScrollView screen;
     private TextView sunsetView;
     private String sunsetMessage = "";
     private Button refreshButton;
@@ -66,7 +70,7 @@ public final class CatalogueActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("catalogue", MODE_PRIVATE);
         try {
-            applySnapshot(parse(prefs.getString("snapshot", "")));
+            applySnapshot(parse(prefs.getString("materials2-snapshot", "")));
             status = "Saved catalogue";
         } catch (JSONException noCache) {
             try (InputStream bundled = getAssets().open("catalogue-snapshot.json")) {
@@ -82,7 +86,7 @@ public final class CatalogueActivity extends Activity {
     private void showCatalogue() {
         detail = null;
         createScreen();
-        addText(content, "Clover Store", 22, ACCENT);
+        headlineView = addText(content, headline, 22, accent);
         statusView = addText(content, status, 12, Color.LTGRAY);
         sunsetView = addText(content, sunsetMessage, 14, Color.WHITE);
         updateSunset();
@@ -125,11 +129,11 @@ public final class CatalogueActivity extends Activity {
     private void showDetail(Listing listing) {
         detail = listing;
         createScreen();
-        addText(content, listing.name, 22, ACCENT);
+        addText(content, listing.name, 22, accent);
         if (!listing.developer.isEmpty()) addText(content, listing.developer, 13, Color.LTGRAY);
         Button open = action("Open on Phone", () -> openOnPhone(listing.id));
         open.setTextColor(0xff1b260f);
-        open.setBackgroundTintList(ColorStateList.valueOf(ACCENT));
+        open.setBackgroundTintList(ColorStateList.valueOf(accent));
     }
 
     private void openOnPhone(String id) {
@@ -170,7 +174,8 @@ public final class CatalogueActivity extends Activity {
 
     private void createScreen() {
         ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(0xff171a12);
+        screen = scroll;
+        scroll.setBackgroundColor(surface);
         scroll.setClipToPadding(false);
         scroll.setVerticalScrollBarEnabled(false);
         content = new LinearLayout(this);
@@ -201,7 +206,7 @@ public final class CatalogueActivity extends Activity {
         Button button = new Button(this);
         button.setText(label);
         button.setTextSize(13);
-        button.setTextColor(ACCENT);
+        button.setTextColor(accent);
         button.setAllCaps(false);
         button.setMinHeight(dp(48));
         GradientDrawable surface = new GradientDrawable();
@@ -245,11 +250,14 @@ public final class CatalogueActivity extends Activity {
                 Snapshot next = parse(raw);
                 runOnUiThread(() -> {
                     if (isDestroyed()) return;
-                    prefs.edit().putString("snapshot", raw).apply();
+                    prefs.edit().putString("materials2-snapshot", raw).apply();
                     applySnapshot(next);
                     refreshing = false;
                     updateStatus("Catalogue up to date");
                     if (detail == null) {
+                        headlineView.setText(headline);
+                        headlineView.setTextColor(accent);
+                        screen.setBackgroundColor(surface);
                         updateSunset();
                         showResults();
                     }
@@ -287,6 +295,9 @@ public final class CatalogueActivity extends Activity {
     private void applySnapshot(Snapshot snapshot) {
         listings = snapshot.listings();
         sunsetMessage = snapshot.sunsetMessage();
+        headline = snapshot.headline();
+        accent = snapshot.accent();
+        surface = snapshot.surface();
     }
 
     private void updateSunset() {
@@ -294,12 +305,20 @@ public final class CatalogueActivity extends Activity {
         sunsetView.setVisibility(sunsetMessage.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
     }
 
-    private record Snapshot(List<Listing> listings, String sunsetMessage) {}
+    private record Snapshot(List<Listing> listings, String sunsetMessage, String headline, int accent, int surface) {}
 
     private static Snapshot parse(String raw) throws JSONException {
         JSONObject snapshot = new JSONObject(raw);
         if (snapshot.getInt("schemaVersion") != 1) throw new JSONException("Unsupported catalogue");
         JSONObject data = snapshot.getJSONObject("data");
+        JSONObject front = data.getJSONObject("materials");
+        String headline = front.getString("headline");
+        String accent = front.getString("accent");
+        String surface = front.getString("surface");
+        if (!"wear".equals(front.optString("platform")) || headline.isEmpty() || headline.length() > 80
+                || !accent.matches("#[a-fA-F0-9]{6}") || !surface.matches("#[a-fA-F0-9]{6}")) {
+            throw new JSONException("Invalid Materials 2 watch front");
+        }
         JSONArray registry = data.getJSONArray("registry");
         List<Listing> rows = new ArrayList<>();
         Set<String> ids = new HashSet<>();
@@ -315,11 +334,11 @@ public final class CatalogueActivity extends Activity {
             for (int i = 0; i < announcements.length(); i++) {
                 JSONObject notice = announcements.optJSONObject(i);
                 if (notice != null && "clover-store-windows-sunset".equals(notice.optString("id"))) {
-                    return new Snapshot(rows, notice.optString("body", ""));
+                    return new Snapshot(rows, notice.optString("body", ""), headline, Color.parseColor(accent), Color.parseColor(surface));
                 }
             }
         }
-        return new Snapshot(rows, "");
+        return new Snapshot(rows, "", headline, Color.parseColor(accent), Color.parseColor(surface));
     }
 
     @Override public void onBackPressed() {

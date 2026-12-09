@@ -1,0 +1,6 @@
+{
+  "web": {"headline":"Find your next app","accent":"#c7aeff","surface":"#201a2b","featuredCount":12},
+  "android": {"headline":"Discover apps","accent":"#c7aeff","surface":"#221b2f","featuredCount":8},
+  "tv": {"headline":"Apps for your TV","accent":"#b7a0ff","surface":"#1d172b","featuredCount":10},
+  "wear": {"headline":"Clover Store","accent":"#c7aeff","surface":"#221b2f","featuredCount":8}
+}

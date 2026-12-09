@@ -1,0 +1,904 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "a3e4f571b127323e0e0daff70f9eb788fc983920",
+  "generatedAt": "2026-12-09T08:07:45.359733+00:00",
+  "data": {
+    "registry": [
+      {
+        "id": "com.woodsstudio.windows.store.e3",
+        "name": "Clover Store E3",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio",
+        "version": "2.0.E3.UI64",
+        "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/f92eae8caa64faa12867fc6f21973a58fb3a96de/web/assets/store-icon.png",
+        "downloads": {
+          "windows": "https://github.com/woodsstudiosupport/cloverstoresupports/releases/download/release2.0E3.UI64/CloverStoreE3.2.0.exe",
+          "linux": "",
+          "android": "https://play.google.com/store/apps/details?id=com.woodsstudio.clover.apps&hl=en-US"
+        },
+        "description": "Clover Store Experience 3 (E3) for Windows brings app discovery, downloads, and updates into one desktop storefront. Personalise your feed, manage software with WinGet, Scoop, or Chocolatey, and try installers in Windows Sandbox before installing them on your PC.",
+        "isBuiltin": false,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.messages",
+        "name": "Messages",
+        "category": "HomeUI Apps",
+        "developer": "Woods Studio",
+        "version": "6.2",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/544cca58-6fe9-49a1-b879-87364f940db9/com.woodsstudio.messages.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Messages is the place to go for conversations, groups, and more, with Google's RCS chat support, you can communicate with people on Android. Plus, with Aikumi AI, you can talk with Aikumi inside Messages. ",
+        "isBuiltin": true,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.maps",
+        "name": "Maps",
+        "category": "HomeUI Apps",
+        "developer": "Woods Studio",
+        "version": "6.1",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/011b47a8-437b-4754-ba88-3797913e1d59/com.woodsstudio.maps.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Explore coordinates, navigations, and global environments built directly for HomeUI devices.",
+        "isBuiltin": true,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.widgets",
+        "name": "Widgets",
+        "category": "HomeUI Apps",
+        "developer": "Woods Studio",
+        "version": "6.3",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/e5b24e4b-505b-454c-952b-1ecc26a31c2c/com.woodsstudio.widgets.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Customizable widgets and dynamic desktop glanceables for system monitoring and weather, plus third party apps!",
+        "isBuiltin": true,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.finder",
+        "name": "Finder",
+        "category": "HomeUI Apps",
+        "developer": "Woods Studio",
+        "version": "6.6",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/b0339484-67f3-4dd9-897f-24e5b1df5bfb/com.woodsstudio.finder.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "For finding and seeing all your Woods Studio devices, even if they get lost or stolen.",
+        "isBuiltin": true,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.cloudplus",
+        "name": "Cloud +",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio",
+        "version": "12.1 Preview Build",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/901164b4-c969-413c-8a9f-15e44c15baf2/com.woodsstudio.cloud.plusassetsicon.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Seamless file synchronization, backups, and cross-device storage for Splash Desktop.",
+        "isBuiltin": false,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.service",
+        "name": "Service",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio",
+        "version": "18",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/816bfeed-925a-426f-8b35-37ab1c874e0b/com.woodsstudio.helpassetsicon.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Device information, support, recovery. Service is the go to for help.",
+        "isBuiltin": false,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.platformagent",
+        "name": "Platform Agent",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio",
+        "version": "25 (app v22)",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/e31bb72d-d335-4cfc-b74d-108a36d97953/com.woodsstudio.platformassetsicon.png?content-type=image%2Fpng",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Android application compatibility layer and platform services support runtime.",
+        "isBuiltin": true,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.toasted.games",
+        "name": "WS Games Center (Base)",
+        "category": "Games",
+        "developer": "WS Toast'ed Studio",
+        "version": "14.3",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/4d789649-8cf3-48b8-a4ff-50c582570a92/com.woodsstudio.games.png",
+        "downloads": {
+          "windows": "https://archive.org/download/woodsstudiogamesinstallerbase/wsgamesinstaller.exe",
+          "linux": "",
+          "android": ""
+        },
+        "description": "This edition brings a Rollback System, where if you like the look of an older version (currently supported: v14.1, v14.2, v14.3), you can go to Settings > Beta Testing and you can change. PLEASE NOTE: Your launcher will NOT connect to WS Game Services below v14.2. If you aren’t able to see below 14.2, it is because your launcher was given a PCSU (Patch Client System Update) because of system integrity. Plus a bunch of bugfixes and UI updates.",
+        "isBuiltin": false,
+        "timestamp": 1791101874240,
+        "developerId": "ws-toasted-studio"
+      },
+      {
+        "id": "com.woodsstudio.prism.news",
+        "name": "Prism News",
+        "category": "App Suite",
+        "developer": "HorizonGate Network",
+        "version": "3",
+        "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/f2a68b4c-2df1-4a78-bcb2-cf191dd317e7/com.woodsstudio.prism.news.assets.main.header.logo.png?StorePlatform",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": "https://archive.org/download/woodsstudio.news/com.woodsstudio.prism.news.apk"
+        },
+        "description": "Get all the latest news from the Prism SMP! From Shard Prices, who's online, and the status of our network, HorizonGate! We hope to see you on the Prism SMP.",
+        "isBuiltin": false,
+        "timestamp": 1791102345173,
+        "developerId": "horizongate-network"
+      },
+      {
+        "id": "com.woodsstudio.toastedgames.sandbox",
+        "name": "Sandb☐x",
+        "category": "Games",
+        "developer": "WS Toast'ed Studio",
+        "version": "6.44.8.0",
+        "icon": "https://images.squarespace-cdn.com/content/v1/6ab52351cfb6e609df15be60/84eb9232-d216-469c-8e98-61a6e3890316/com.woodsstudio.clover.store.png",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "description": "Not currently available for download without the launcher",
+        "isBuiltin": true,
+        "timestamp": 1791102912784,
+        "developerId": "ws-toasted-studio"
+      },
+      {
+        "id": "com.woodsstudio.store",
+        "name": "Clover Store App",
+        "category": "HomeUI Apps",
+        "developer": "Woods Studio",
+        "version": "2 (Web) | 6.1 (Clover)",
+        "icon": "https://archive.org/download/app-release_20261004/com.woodsstudio.clover.store.png",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": "https://archive.org/download/app-release_20261004/app-release.apk"
+        },
+        "description": "For Android only. Download all your favorite CloverUI apps, on  more OSs! You can also publish your own apps on this platform, completely free! You just need a Clover Account. (For Beta versions if you did upload an app, we updated our service workers. Please reupload. By downloading this app on Android, you agree to the Store Terms of Use, Privacy Policy, and Security Policy (meaning we can deactivate and remove your apps if you violate our terms). © Woods Studio.",
+        "isBuiltin": true,
+        "timestamp": 1791105104773,
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.skylar.pwa",
+        "name": "Skylar's PWA's",
+        "category": "App Suite",
+        "developer": "[⛔ Unverified] Skylar's Suite",
+        "genre": "N/A",
+        "icon": "https://scottgriv.github.io/PWA-Demo-App/icons/logo.png",
+        "version": "N/A",
+        "description": "[RESTRICTED APP] (This app is restricted by Woods Studio due to nonfatal data inside the app file (.wsa) that could damage your device.) Designed for Clover HomeUI 2+",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "developerId": "skylar-suite"
+      },
+      {
+        "id": "com.woodsstudio.core",
+        "name": "Woods Studio Core Library",
+        "category": "App Suite",
+        "developer": "Woods Studio",
+        "genre": "System",
+        "icon": "https://archive.org/download/woodsstudioplatform/com.woodsstudio.core.png",
+        "version": "6.2",
+        "description": "A system app for Clover Splash, Clover HomeUI, Windows, and Subsystem Beta. This app is just to download & install if your device cannot install Clover Splash Reimagined, Clover HomeUI 6.2, or Subsystem FP3, but can support modernUI 16 apps.",
+        "downloads": {
+          "windows": "",
+          "linux": "https://archive.org/download/woodsstudioplatform/woodsstudioplatform_archive.torrent",
+          "android": "https://archive.org/download/woodsstudioplatform/com.woodsstudio.platform.apk"
+        },
+        "developerId": "woods-studio",
+        "isBuiltin": true
+      },
+      {
+        "id": "com.woodsstudio.clover.appstore",
+        "name": "Clover Splash Obsidian App Store",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio",
+        "genre": "Clover Splash Obsidian",
+        "icon": "https://cloversplash-woodsstudio.edgeone.dev/assets/com.woodsstudio.clover.appstore.png",
+        "version": "1.9 for Obby",
+        "description": "Clover Store for Obby is designed for the brand new Clover Splash Obsidian desktop, that releases in December. App v1.9 for Obby isn't available to download on  Clover Splash 6.2 and below, but the Clover Store Registry is. (Registry & any modernUI 16 apps won't function on Splash Obby (modernUI 17) without Core Library, avalible on Store Registry and Obby App Store",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "developerId": "woods-studio"
+      },
+      {
+        "id": "com.woodsstudio.clover.dashboard.dockoverlay",
+        "name": "CloverSplash Obby Desktop Launcher",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio Labs",
+        "genre": "Under Development",
+        "icon": "https://cloversplash-woodsstudio.edgeone.dev/assets/clover-dock.png",
+        "version": "1.0",
+        "description": "[Packages Under Development]",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "developerId": "woods-studio-labs",
+        "isBuiltin": true
+      },
+      {
+        "id": "com.woodsstudio.clover.forge",
+        "name": "Clover FORGE",
+        "category": "Splash Desktop",
+        "developer": "Woods Studio Labs",
+        "genre": "Obsidian Apps",
+        "icon": "https://images.squarespace-cdn.com/content/v1/6ab52351cfb6e609df15be60/000c0baf-d1d4-405c-b3fa-ec7ca2ea7629/com.woodsstudio.clover.forge.png?format=300w",
+        "version": "1.0",
+        "description": "Create an app on the Clover Experience ecosystem, in the easiest way. Create Clover WTA Apps, FrameUI Kits, and more. Please Note!!!: FORGE APIs and some other dependencies (like FrameUI Agent, Platform Agent, etc), plus very important stuff may not work due to Clover FORGE for Windows not currently live. We are  working on setTEX builds.",
+        "downloads": {
+          "windows": "",
+          "linux": "",
+          "android": ""
+        },
+        "developerId": "woods-studio-labs"
+      },
+      {
+        "id": "com.woodsstudio.android.store",
+        "name": "Store (Android)",
+        "category": "App Suite",
+        "developer": "Woods Studio Labs",
+        "genre": "Android Only",
+        "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/f92eae8caa64faa12867fc6f21973a58fb3a96de/web/assets/store-icon.png",
+        "version": "1.3googleRelease",
+        "description": "Clover Store for Android is the best way to get the latest apps and updates from Woods Studio, plus other developers! You can also publish your own app, for everyone to see, if it's for Clover Splash, Clover HomeUI, Windows, Subsystem, and even Android, it's one of the fastest ways to get it out.",
+        "downloads": {
+          "windows": "",
+          "linux": "https://archive.org/download/app-release_20261004/6.apk",
+          "android": "https://archive.org/download/clover-store-splash-aligned-signed/CloverStore-splash-aligned-signed.apk"
+        },
+        "developerId": "woods-studio-labs"
+      },
+      {
+        "id": "com.github.repo.r1457647855",
+        "name": "Store E3 on Windows",
+        "developer": "Clover Productions",
+        "developerId": "clover-account-1",
+        "category": "Splash Desktop",
+        "version": "release2.0E3.UI64",
+        "description": "Clover Store E3 is Woods Studio’s app marketplace for discovering, downloading, and keeping up with apps across Windows, Android, and the web. Browse curated collections, explore developer profiles, compare apps, and save favourites to your library. Before downloading, check release notes and see what developers disclose about permissions, trackers, and data collection. All three versions share the same Clover Store catalogue, with download and installation options suited to each platform.",
+        "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/f92eae8caa64faa12867fc6f21973a58fb3a96de/web/assets/store-icon.png",
+        "downloads": {
+          "windows": "https://github.com/woodsstudiosupport/cloverstoresupports/releases/download/release2.0E3.UI64/CloverStoreE3.2.0.exe"
+        },
+        "isBuiltin": false,
+        "devsuiteSource": {
+          "repositoryId": 1457647855
+        }
+      },
+      {
+        "id": "com.woodsstudio.honey.honeylauncher",
+        "name": "HoneyLauncher",
+        "developer": "Woods Studio",
+        "developerId": "woods-studio",
+        "category": "Games",
+        "genre": "Android launcher",
+        "version": "1.2 (build 172007)",
+        "description": "HoneyLauncher is an Android launcher for Minecraft: Java Edition, based on PojavLauncher and distributed by Woods Studio. Select game versions, customise on-screen controls, and adjust video, renderer, and Java runtime settings. Microsoft sign-in verifies ownership of Minecraft: Java Edition. Previously installed content can be available offline, while sign-in, downloads, and online play need internet access. HoneyLauncher is an unofficial launcher.",
+        "icon": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/icon.png",
+        "downloads": {
+          "android": ""
+        },
+        "androidPackageName": "com.woodsstudio.honey.honeylauncher",
+        "screenshots": [
+          {
+            "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/launcher.webp",
+            "caption": "Launcher home with version selector and Play button"
+          },
+          {
+            "url": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/assets/apps/honeylauncher/settings.webp",
+            "caption": "Video, controls, and Java settings"
+          }
+        ]
+      }
+    ],
+    "developers": [
+      {
+        "id": "woods-studio",
+        "displayName": "Woods Studio",
+        "legacyNames": [
+          "Woods Studio"
+        ],
+        "description": "Welcome to Woods Studio, where creativity meets creators. On Clover Store, you can find apps by anyone, made for Clover, but also Android & Windows! And with Clover Store Create, you can also publish your own apps. Visit Store > Settings > Disclaimers to see how your data is managed. ",
+        "icon": "https://images.squarespace-cdn.com/content/v1/6ab52351cfb6e609df15be60/abbb1732-b0f0-472d-8bf3-31c0716db77c/WoodsStudioLogoNEW.png?format=1500w",
+        "banner": "https://archive.org/download/app-release_20261004/ltvxm.png",
+        "website": "https://www.woodsstudio.dev/",
+        "supportUrl": "mailto:support.woodsstudio@gmail.com",
+        "privacyPolicy": "https://legal.woodsstudio.dev",
+        "verification": {
+          "status": "verified",
+          "verifiedAt": "2026-11-14T12:00:00Z"
+        }
+      },
+      {
+        "id": "ws-toasted-studio",
+        "displayName": "Toast'ed Studios",
+        "legacyNames": [
+          "WS Toast'ed Studio"
+        ],
+        "description": "The game dev studio, by Woods Studio.",
+        "icon": null,
+        "banner": "https://archive.org/download/app-release_20261004/ltvxm.png",
+        "website": null,
+        "supportUrl": null,
+        "privacyPolicy": null,
+        "verification": {
+          "status": "verified",
+          "verifiedAt": "2026-11-14T12:00:00Z"
+        }
+      },
+      {
+        "id": "horizongate-network",
+        "displayName": "HorizonGate Network",
+        "legacyNames": [
+          "HorizonGate Network"
+        ],
+        "description": "HorizonGate, the managers of Prism SMP. Please visit their discord for more information, as Woods Studio cannot provide it.",
+        "icon": "https://images.squarespace-cdn.com/content/v1/6ab52351cfb6e609df15be60/376c8811-9b43-410a-bd00-6daa466101b1/PrismSMP_WoodsStudioAsset.webp?format=2500w",
+        "banner": null,
+        "website": null,
+        "supportUrl": null,
+        "privacyPolicy": null,
+        "verification": {
+          "status": "unverified",
+          "verifiedAt": null
+        }
+      },
+      {
+        "id": "skylar-suite",
+        "displayName": "Skylar's Suite",
+        "legacyNames": [
+          "[⛔ Unverified] Skylar's Suite"
+        ],
+        "description": "This Developer has been suspended pending action review for the folowing app(s): 'Skylar's PWAs'",
+        "icon": null,
+        "banner": null,
+        "website": null,
+        "supportUrl": null,
+        "privacyPolicy": null,
+        "verification": {
+          "status": "unverified",
+          "verifiedAt": null
+        }
+      },
+      {
+        "id": "woods-studio-labs",
+        "displayName": "Woods Studio Labs",
+        "legacyNames": [
+          "Woods Studio Labs"
+        ],
+        "description": "Labs is designed by Woods Studio for creators. Apps asked to be hosted by Woods Studio will use the Labs profile. Click below to find out.",
+        "icon": "https://images.squarespace-cdn.com/content/v1/6ab52351cfb6e609df15be60/8a60cac9-393b-4114-889f-aee205dedaf1/wslabslogo.png?format=100w",
+        "banner": "https://archive.org/download/app-release_20261004/ltvxm.png",
+        "website": "https://labs.woodsstudio.dev",
+        "supportUrl": null,
+        "privacyPolicy": null,
+        "verification": {
+          "status": "verified",
+          "verifiedAt": "2026-11-14T12:00:00Z"
+        }
+      },
+      {
+        "id": "telstra-au",
+        "displayName": "Telstra Australia",
+        "legacyNames": [
+          "com.telstra.service5g"
+        ],
+        "description": "Telstra is Australia’s leading telecommunications and technology company, turning our national mobile, 5G, and fibre infrastructure into programmable software products. Through the Telstra Developer Portal, we provide RESTful APIs that let developers embed carrier-grade messaging, real-time identity and fraud verification (CAMARA standards), and IoT device management directly into their applications. Built with OAuth 2.0 security and OpenAPI standards, our platform makes it simple to build, test, and scale connected solutions on Australia's largest network.",
+        "icon": "https://glendalecitycentre.com.au/wp-content/uploads/2024/06/Telstra.png",
+        "banner": "https://www.telstra.com.au/content/dam/tcom/library/cam-campaign/blackfriday26/CAM-bf26-hero-visual-marqueeDesktop-3000x550-2x.jpeg",
+        "website": "https://www.telstra.com.au",
+        "supportUrl": "https://www.telstra.com.au/support",
+        "privacyPolicy": "https://www.telstra.com.au/privacy",
+        "verification": {
+          "status": "verified",
+          "verifiedAt": "2026-11-14T12:00:00Z"
+        }
+      },
+      {
+        "displayName": "Clover Productions",
+        "description": "Welcome to Clover Productions, where the world comes to you. You can contact us if you would like to publish your own app, or visit https://developers.store.woodsstudio.dev/ to make your own.",
+        "icon": "https://ci3.googleusercontent.com/meips/ADKq_NZ931---SgVQ2YzVq1UCLIQifuyi9GgCm2BiBMeX8jAqxYTkPsxrgffRXXzELnm-wIb_Yzn_6pelPpJcHWJrThmOOOBAvtWn0XXzu1NnfDeUsKYK90kXz-527r0l0RydDWE=s0-d-e1-ft#https://clover-development-suite.store-woodsstudio.workers.dev/gard-logo.png",
+        "banner": "https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/f92eae8caa64faa12867fc6f21973a58fb3a96de/web/assets/store-icon.png",
+        "website": "https://developers.store.woodsstudio.dev/",
+        "supportUrl": "https://legal.woodsstudio.dev/",
+        "privacyPolicy": "https://legal.woodsstudio.dev/",
+        "id": "clover-account-1",
+        "legacyNames": [],
+        "verification": {
+          "status": "unverified",
+          "verifiedAt": null
+        },
+        "storeReadiness": "store-ready"
+      }
+    ],
+    "reviews": {
+      "com.woodsstudio.prism.news": [
+        {
+          "name": "Nice server",
+          "rating": 4,
+          "comment": "The app is good, and the server is very nice",
+          "date": "2026-10-05T02:52:06.212Z"
+        },
+        {
+          "name": "Zoe (Cloverbook Amythest 4 Air)",
+          "rating": 5,
+          "comment": "great app, great server, super nice people",
+          "date": "10/4/2026",
+          "timestamp": 1791102543518
+        },
+        {
+          "name": "Anonymous",
+          "rating": 2,
+          "comment": "app wont download on apple",
+          "date": "10/4/2026",
+          "timestamp": 1791102491391
+        },
+        {
+          "name": "Nathan (Samsung Galaxy S23 Ultra)",
+          "rating": 4,
+          "comment": "works great, sometimes doesn't show news stuff, cant wait to join the server, but i cant use the horizon gate thing",
+          "date": "10/4/2026",
+          "timestamp": 1791102447782
+        }
+      ],
+      "com.woodsstudio.toastedgames.sandbox": [
+        {
+          "name": "Good",
+          "rating": 4,
+          "comment": "Good game IG",
+          "date": "2026-10-07T02:13:50.825Z"
+        },
+        {
+          "name": "Peak game",
+          "rating": 5,
+          "comment": "It's a good game",
+          "date": "2026-10-05T02:49:12.260Z"
+        }
+      ],
+      "com.woodsstudio.cloudplus": [
+        {
+          "name": "Tester",
+          "rating": 5,
+          "comment": "Great app!",
+          "date": "2026-11-12T12:51:42.312Z"
+        }
+      ]
+    },
+    "collections": [
+      {
+        "id": "homeui",
+        "title": "HomeUI Apps",
+        "description": "Apps listed in HomeUI Apps.",
+        "appIds": [
+          "com.woodsstudio.messages",
+          "com.woodsstudio.maps",
+          "com.woodsstudio.widgets",
+          "com.woodsstudio.finder",
+          "com.woodsstudio.store"
+        ]
+      },
+      {
+        "id": "splash-desktop",
+        "title": "Splash Desktop",
+        "description": "Apps listed in Splash Desktop.",
+        "appIds": [
+          "com.woodsstudio.cloudplus",
+          "com.woodsstudio.service",
+          "com.woodsstudio.platformagent",
+          "com.woodsstudio.clover.appstore",
+          "com.woodsstudio.clover.dashboard.dockoverlay",
+          "com.woodsstudio.clover.forge"
+        ]
+      },
+      {
+        "id": "games",
+        "title": "Games",
+        "description": "Apps listed in Games.",
+        "appIds": [
+          "com.woodsstudio.toasted.games",
+          "com.woodsstudio.toastedgames.sandbox"
+        ]
+      },
+      {
+        "id": "app-suite",
+        "title": "App Suite",
+        "description": "Apps listed in App Suite.",
+        "appIds": [
+          "com.woodsstudio.prism.news",
+          "com.skylar.pwa",
+          "com.woodsstudio.core",
+          "com.woodsstudio.android.store"
+        ]
+      }
+    ],
+    "releases": [
+      {
+        "id": "github-release-1457647855-453604063",
+        "appId": "com.github.repo.r1457647855",
+        "platform": "windows",
+        "channel": "stable",
+        "version": "release2.0E3.UI64",
+        "url": "https://github.com/woodsstudiosupport/cloverstoresupports/releases/download/release2.0E3.UI64/CloverStoreE3.2.0.exe",
+        "sha256": "8185366a26cfb495e6cced2da857c8efaaab0a1cb07c33d7d1b9583bdc3c1ced",
+        "sizeBytes": 50819636,
+        "publishedAt": "2026-11-21T10:47:32Z",
+        "changelog": "## Clover Store E3.UI64 for Windows x64\nClover Store Experience 3 brings a personalised app feed, a bottom navigation dock, and an Installed apps view to Windows. Browse the catalogue, manage downloads, use WinGet, Scoop, or Chocolatey, and try supported installers in Windows Sandbox.\n\nA bottom navigation dock connects Discover, Library, Installed, Updates, and Downloads. During fullscreen setup, choose your favourite categories and publishers to personalise your Discover feed.\n\nLink installed apps to their Store listings, pin versions, or skip updates. Manage packages through WinGet, Scoop, or Chocolatey, keep an eye on transfers with the floating download widget, and export selected downloads as an offline ZIP. For supported installers, you can try them in Windows Sandbox or request a system restore point before installing on your PC.\n\n## What's Changed\n* Restore workflows and fix catalogue consistency by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/1\n* Repair developers.json without changing profile content by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/3\n* Store the web interface in GitHub and add two-stage loading by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/4\n* Restore favicon and replace settings panels with browser controls by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/6\n* Add gradient and Splash Obsidian light and dark themes by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/7\n* Build Clover Store on E3 Core with a new UI and Android host by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/8\n* Prepare E3 web production deployment by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/10\n* Show the fullscreen Clover Store upgrade notice by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/11\n* E3/ui64 preview by @woodsstudiosupport in https://github.com/woodsstudiosupport/cloverstoresupports/pull/12\n\n## New Contributors\n* @woodsstudiosupport made their first contribution in https://github.com/woodsstudiosupport/cloverstoresupports/pull/1\n\n**Full Changelog**: https://github.com/woodsstudiosupport/cloverstoresupports/commits/release2.0E3.UI64\n\n**Clover Key for Store:**"
+      }
+    ],
+    "announcements": [
+      {
+        "id": "clover-store-windows-sunset",
+        "developerId": "woods-studio",
+        "appIds": [
+          "com.woodsstudio.windows.store.e3"
+        ],
+        "title": "Clover Store for Windows is being sunsetted",
+        "body": "Windows platforms for Appearance3 & Experience3 are being Sunsetted. A new version called Materials will be released early 2027",
+        "publishedAt": "2026-12-09T07:58:00Z"
+      },
+      {
+        "id": "e3-system-maintenance",
+        "developerId": "woods-studio",
+        "appIds": [
+          "com.woodsstudio.windows.store.e3"
+        ],
+        "title": "⚠️ Service Outtage",
+        "body": "Woods Studio Service Outtage may affect Clover Store for Android & Windows. Please expect degraded service, and issues across platforms.",
+        "publishedAt": "2026-11-21T11:44:37.297Z"
+      },
+      {
+        "id": "cloverstore-android-v1-5",
+        "developerId": "woods-studio-labs",
+        "appIds": [
+          "com.woodsstudio.android.store"
+        ],
+        "title": "Woods Studio E3 App Framework - Expanding for More",
+        "body": "A brand new build of Clover Store is arriving, plus updates to most of our SDKs, apps, and more. E3 is designed for more power, bridging the gap that we created with Collocal's Platform. E3 will include the Aikumi Playform SDK, which will soon intergrate AIkumi AI into our core services. Store E3.01 will release very soon, but please download (if applicable) Store 1.7 from the Google Play Store for the support to upgrade to the E3 Platform.",
+        "publishedAt": "2026-11-14T12:00:00Z",
+        "expiresAt": "2026-12-31T23:59:59Z",
+        "url": "https://play.google.com/store/apps/details?id=com.woodsstudio.clover.apps&hl=en-US"
+      }
+    ],
+    "catalogue": {
+      "schemaVersion": 2,
+      "endpoints": {
+        "registry": "registry.json",
+        "developers": "developers.json",
+        "reviews": "reviews.json",
+        "releases": "releases.json",
+        "announcements": "announcements.json",
+        "collections": "collections.json"
+      },
+      "refreshIntervalSeconds": 30,
+      "installationPolicy": {
+        "supplierDeveloperIds": [
+          "woods-studio"
+        ],
+        "thirdPartyAndroidPackageIdRequired": true,
+        "androidSignatureValidationRequired": true
+      },
+      "services": {
+        "developerPortal": null,
+        "reviewSubmission": null,
+        "reports": null,
+        "devicePairing": null
+      },
+      "profileDefaults": {
+        "icon": "assets/developers/default-icon.png",
+        "banner": "assets/developers/default-banner.png"
+      }
+    },
+    "appMetadata": {
+      "schemaVersion": 1,
+      "apps": {
+        "com.woodsstudio.windows.store.e3": {
+          "declarations": {
+            "ads": "no",
+            "account": "no",
+            "offline": "n/a",
+            "subscriptions": "no",
+            "openSource": "n/a"
+          },
+          "partialDeclarations": [
+            "offline",
+            "openSource"
+          ],
+          "cost": {
+            "label": "Free"
+          },
+          "setupEstimate": "1 minute",
+          "lastReleaseLabel": "1.7APF.HTML",
+          "privacy": {
+            "trackers": true,
+            "trackerIds": [
+              "com.woodsstudio.tracking.DownloadedList",
+              "com.woodsstudio.tracking.HasInternet"
+            ],
+            "permissions": [
+              "com.woodsstudio.Internet",
+              "com.woodsstudio.CloverGARD.PrivacyControll",
+              "com.woodsstudio.Store.RequestAllApps",
+              "com.woodsstudio.Lists.PingService"
+            ],
+            "collectionSummary": "Collects: Device Information, Internet Status",
+            "source": "publisher"
+          }
+        },
+        "com.woodsstudio.messages": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.maps": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.widgets": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.finder": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.cloudplus": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.service": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.platformagent": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.toasted.games": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.prism.news": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.toastedgames.sandbox": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.store": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.skylar.pwa": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.core": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.clover.appstore": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.clover.dashboard.dockoverlay": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.clover.forge": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.woodsstudio.android.store": {
+          "declarations": {
+            "ads": "n/a",
+            "account": "n/a",
+            "offline": "n/a",
+            "subscriptions": "n/a",
+            "openSource": "n/a"
+          }
+        },
+        "com.github.repo.r1457647855": {
+          "declarations": {
+            "ads": "no",
+            "account": "no",
+            "offline": "yes",
+            "subscriptions": "no",
+            "openSource": "yes"
+          },
+          "partialDeclarations": [],
+          "privacy": {
+            "trackers": true,
+            "trackerIds": [
+              "com.woodsstudio.Tracking.DownloadsList"
+            ],
+            "permissions": [
+              "- Internet access to browse the catalogue, check updates, and download apps.",
+              "- Network status to check connectivity.",
+              "- App discovery to identify installed apps where the platform supports it.",
+              "- File access to save downloads and export your library.",
+              "- App installation to ask Android to install a downloaded APK.",
+              "- Notifications to show Store alerts on Android when enabled.",
+              "- Sharing and clipboard to share links or copy information when requested.",
+              "- Windows Sandbox to test an installer when you choose to and Sandbox is available.",
+              "Availability varies across Windows, Android, and the web."
+            ],
+            "collectionSummary": "Clover Store E3’s Windows declares that it collects device information and internet connection status. It also lists a tracker for downloaded apps.",
+            "source": "publisher"
+          }
+        },
+        "com.woodsstudio.honey.honeylauncher": {
+          "declarations": {
+            "ads": "no",
+            "account": "yes",
+            "offline": "n/a",
+            "subscriptions": "no",
+            "openSource": "n/a"
+          },
+          "partialDeclarations": [
+            "offline",
+            "openSource"
+          ],
+          "cost": {
+            "label": "Free launcher",
+            "details": "A separate Minecraft: Java Edition licence is required for Microsoft account play."
+          },
+          "lastReleaseLabel": "Build 172007",
+          "privacy": {
+            "permissions": [
+              "android.permission.INTERNET — Sign-in, game resources, modpacks, avatars, and online play.",
+              "android.permission.ACCESS_NETWORK_STATE — Check connectivity.",
+              "android.permission.POST_NOTIFICATIONS — Show download progress and running-game controls on supported Android versions.",
+              "android.permission.READ_EXTERNAL_STORAGE — Read legacy shared storage on Android 9 and earlier.",
+              "android.permission.WRITE_EXTERNAL_STORAGE — Write legacy shared storage on Android 9 and earlier.",
+              "android.permission.RECORD_AUDIO — Optional microphone access for compatible games or mods.",
+              "android.permission.FOREGROUND_SERVICE — Support user-visible ongoing tasks.",
+              "android.permission.FOREGROUND_SERVICE_DATA_SYNC — Continue requested downloads with a progress notification.",
+              "android.permission.FOREGROUND_SERVICE_SPECIAL_USE — Keep an active game session running with return and stop controls.",
+              "android.permission.VIBRATE — Support vibration feedback.",
+              "android.permission.READ_PHONE_STATE — Requested in the manifest. Its purpose and runtime use were not verified."
+            ],
+            "collectionSummary": "Microsoft, Xbox and Minecraft services process sign-in and game ownership verification. The launcher stores account tokens and profile data locally, along with settings, game files and logs. Download, avatar, mod and multiplayer services receive ordinary network requests when those features are used. Logs may include technical or account-related details and can be shared by the user. No advertising or analytics tracker SDK was identified in the launcher code inspected. Network traffic and separately installed games or mods were not audited. The manifest requests phone-state access and its runtime use was not verified.",
+            "source": "inspection"
+          }
+        }
+      }
+    },
+    "materials": {
+      "platform": "android",
+      "headline": "Discover apps",
+      "accent": "#c7aeff",
+      "surface": "#221b2f",
+      "featuredCount": 8
+    }
+  }
+}

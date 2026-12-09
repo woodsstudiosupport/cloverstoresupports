@@ -31,7 +31,7 @@ tasks.register('stageWatchResources', Sync) {
 
 tasks.register('stageWatchAssets', Sync) {
     into layout.buildDirectory.dir('watch-assets')
-    from('../content/catalogue-snapshot.json')
+    from('../content/materials2/wear.json') { rename { 'catalogue-snapshot.json' } }
 }
 
 tasks.named('preBuild') { dependsOn 'stageWatchResources', 'stageWatchAssets' }

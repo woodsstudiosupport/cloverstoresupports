@@ -1,0 +1,96 @@
+name: Capture Clover Store Wear OS screenshots
+on:
+  push:
+    branches: [wear/3.1.2-screenshots]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 18af9c2bf64ac3240a338265c00a186b7ff4cccd
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - run: gradle -p e3 :wear:assembleDebug
+      - run: python3 -m pip install Pillow
+      - name: Enable emulator hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-clover-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Write capture script
+        run: |
+          cat > "$RUNNER_TEMP/capture.py" <<'PY'
+          from io import BytesIO
+          from PIL import Image
+          from pathlib import Path
+          import json, re, subprocess, time, xml.etree.ElementTree as ET
+
+          def adb(*args):
+              return subprocess.check_output(['adb', *args])
+
+          def nodes_with(label):
+              for _ in range(12):
+                  adb('shell', 'uiautomator', 'dump', '/sdcard/clover.xml')
+                  raw = adb('shell', 'cat', '/sdcard/clover.xml')
+                  nodes = [n for n in ET.fromstring(raw).iter('node') if n.get('text') == label]
+                  if nodes:
+                      return nodes
+                  time.sleep(1)
+              raise RuntimeError(f'Could not find {label!r}. Final hierarchy: {raw[:12000]!r}')
+
+          def tap(label):
+              left, top, right, bottom = map(int, re.findall(r'\d+', nodes_with(label)[0].get('bounds')))
+              adb('shell', 'input', 'tap', str((left + right) // 2), str((top + bottom) // 2))
+              time.sleep(1)
+
+          def capture(name):
+              frame = Image.open(BytesIO(adb('exec-out', 'screencap', '-p')))
+              assert frame.width == frame.height, frame.size
+              frame.convert('RGB').save(out / name)
+
+          out = Path('wear-screenshots')
+          out.mkdir(exist_ok=True)
+          adb('install', '-r', 'e3/wear/build/outputs/apk/debug/wear-debug.apk')
+          adb('shell', 'dumpsys', 'battery', 'unplug')
+          adb('shell', 'settings', 'put', 'system', 'screen_off_timeout', '1800000')
+          adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP')
+          adb('shell', 'wm', 'dismiss-keyguard')
+          adb('shell', 'am', 'start', '-W', '-n',
+              'com.woodsstudio.clover.apps/com.woodsstudio.clover.watch.CatalogueActivity')
+          nodes_with('Clover Store')
+          capture('01-CloverStore-Wear-Home.png')
+          tap('Apps')
+          app = json.loads(Path('e3/content/materials2/wear.json').read_text())['data']['registry'][0]['name']
+          nodes_with(app)
+          capture('02-CloverStore-Wear-Browse.png')
+          tap(app)
+          nodes_with('Open on Phone')
+          capture('03-CloverStore-Wear-Handoff.png')
+          PY
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-wear
+          arch: x86_64
+          profile: wearos_large_round
+          disable-animations: true
+          script: python3 "$RUNNER_TEMP/capture.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloverStore-Wear-3.1.2-Screenshots
+          path: wear-screenshots/*.png
+          if-no-files-found: error

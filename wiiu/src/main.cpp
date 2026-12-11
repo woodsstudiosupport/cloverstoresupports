@@ -16,7 +16,7 @@ int main(){
  const auto start=OSGetTime();
  bool touched=false;
  m2wup::Marketplace market;
- unsigned cursor=0;
+ unsigned cursor=0,settingCursor=0;
  unsigned long long nextRefresh=0;
  std::future<std::pair<bool,m2wup::Marketplace>> pending;
  const bool curlReady=curl_global_init(CURL_GLOBAL_DEFAULT)==CURLE_OK;
@@ -38,10 +38,21 @@ int main(){
   }
   VPADStatus pad{};VPADReadError error{};
   if(VPADRead(VPAD_CHAN_0,&pad,1,&error)>0){
+   if(state.phase==m2wup::Phase::Online&&(pad.trigger&VPAD_BUTTON_MINUS))state.tab=state.tab=="Settings"?"Discover":"Settings";
+   if(state.tab=="Settings"){
+    if((pad.trigger&VPAD_BUTTON_DOWN)&&settingCursor+1<m2wup::settingCount)++settingCursor;
+    if((pad.trigger&VPAD_BUTTON_UP)&&settingCursor>0)--settingCursor;
+    if(pad.trigger&(VPAD_BUTTON_A|VPAD_BUTTON_LEFT|VPAD_BUTTON_RIGHT)){
+     m2wup::changeSetting(state,settingCursor,(pad.trigger&VPAD_BUTTON_LEFT)?-1:1);
+     m2wup::savePreferences(state);
+    }
+    if(pad.trigger&VPAD_BUTTON_B)state.tab="Discover";
+   }else{
    if((pad.trigger&VPAD_BUTTON_DOWN)&&cursor+1<market.apps.size())++cursor;
    if((pad.trigger&VPAD_BUTTON_UP)&&cursor>0)--cursor;
    if((pad.trigger&VPAD_BUTTON_A)&&cursor<market.apps.size())state.selected=market.apps[cursor].name;
    if(pad.trigger&VPAD_BUTTON_B)state.selected.clear();
+   }
    if(pad.trigger&VPAD_BUTTON_PLUS)WHBProcStopRunning();
    if(pad.trigger&VPAD_BUTTON_X){state.dsMode(state.mode!=m2wup::Mode::DS);m2wup::savePreferences(state);}
    if(pad.trigger&VPAD_BUTTON_Y){state.useGamePad();m2wup::savePreferences(state);}
@@ -50,7 +61,7 @@ int main(){
    if(point.touched&&!touched&&point.validity==VPAD_VALID&&m2wup::touch(state,point.x,point.y))m2wup::savePreferences(state);
    touched=point.touched;
   }
-  renderer.render(state,market,cursor);
+  renderer.render(state,market,cursor,settingCursor);
   OSSleepTicks(OSMillisecondsToTicks(33));
  }
  if(pending.valid())pending.wait();

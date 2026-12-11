@@ -40,7 +40,7 @@ class Renderer {
   break;
  case View::Loading:text(id,15,8,"Clover Store");text(id,10,10,"Connecting to marketplace...");break;
  case View::Branding:text(id,15,8,"Clover Store");text(id,15,16,"Woods Studio");break;
- case View::Offline:text(id,8,8,offlineText);break;
+ case View::Offline:text(id,8,8,offlineText);text(id,2,11,market.error.substr(0,48).c_str());if(market.error.size()>48)text(id,2,12,market.error.substr(48,48).c_str());break;
  case View::Choose:text(id,5,7,chooseText);rect(id,207,270,440,64,0x174c3c00);text(id,10,11,switchText);break;
  case View::Standby:text(id,10,8,"Continue on your GamePad");break;
  case View::Details:case View::Upper:text(id,2,2,"Clover Store | Materials 2.0");text(id,2,6,s.selected.empty()?"Choose an application":s.selected.c_str());break;

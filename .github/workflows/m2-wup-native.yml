@@ -12,7 +12,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install dependencies
         run: |
-          dkp-pacman -Sy --noconfirm wiiu-curl
+          if [ ! -f "$DEVKITPRO/portlibs/wiiu/include/curl/curl.h" ]; then
+            dkp-pacman -S --needed --noconfirm wiiu-curl || dkp-pacman -Sy --needed --noconfirm wiiu-curl
+          fi
           mkdir -p wiiu/vendor/nlohmann
           curl -fL --retry 3 https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp -o wiiu/vendor/nlohmann/json.hpp
       - name: Compile renderer prototype

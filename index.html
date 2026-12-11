@@ -52,7 +52,12 @@
 #store-launch:not([data-state="opening"]) .startup-brand{display:none}
 @media(prefers-reduced-motion:reduce){#promo-wii,#promo-u,#promo-studio,#promo-store,#promo-coming{animation:none}#promo-wii,#promo-studio,#promo-coming,#promo-sound{display:none}#promo-store{opacity:1}}
 </style>
-</head>
+<style>
+#store-launch.initialising #promo-wii,#store-launch.initialising #promo-coming,#store-launch.initialising #promo-studio,#store-launch.initialising #promo-sound{display:none}
+#store-launch.initialising #promo-store{top:50%;animation:none;opacity:1}
+#store-launch.initialising #promo-store::after{content:"Initialising Clover Store";display:block;margin-top:12px;color:#bed0c9;font-size:.85rem;letter-spacing:.04em}
+#store-launch:not(.initialising) #promo-store .startup-spinner{visibility:hidden}
+</style></head>
 <body>
   <div id="e3-root" inert></div>
   <main id="store-launch" data-state="opening" aria-label="Clover Store startup">
@@ -125,6 +130,7 @@
 
     async function launch() {
       await intro;
+      startup.classList.add('initialising');
       progress.textContent = 'Checking store availability…';
       const config = await requestJSON(configBase + 'deployment.json?_=' + Date.now());
       activeMode = maintenance(config) ? 'notice' : 'store';

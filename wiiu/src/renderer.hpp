@@ -64,7 +64,7 @@ public:
  for(int i=0;i<2;++i){auto id=static_cast<OSScreenID>(i);sizes[i]=OSScreenGetBufferSizeEx(id);buffers[i]=MEMAllocFromDefaultHeapEx(sizes[i],0x100);if(!buffers[i]){shutdown();return false;}OSScreenSetBufferEx(id,buffers[i]);OSScreenEnableEx(id,TRUE);}
  return true;
  }
- void render(const State& s,const Marketplace& market,unsigned cursor){draw(s,Screen::TV,market,cursor,settingCursor,elapsed);draw(s,Screen::GamePad,market,cursor,settingCursor,elapsed);}
+ void render(const State& s,const Marketplace& market,unsigned cursor,unsigned settingCursor,unsigned elapsed){draw(s,Screen::TV,market,cursor,settingCursor,elapsed);draw(s,Screen::GamePad,market,cursor,settingCursor,elapsed);}
  void shutdown(){for(int i=0;i<2;++i)if(buffers[i])OSScreenEnableEx(static_cast<OSScreenID>(i),FALSE);OSScreenShutdown();for(auto& b:buffers)if(b){MEMFreeToDefaultHeap(b);b=nullptr;}}
 };
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "7ccb263d199e77df7939bface321d48b54edb710",
-  "generatedAt": "2026-12-09T08:29:42.549076+00:00",
+  "sourceRevision": "4b2287e94cc9b8256158a1e161a2a5aa44a71c3a",
+  "generatedAt": "2026-12-11T11:08:53.697180+00:00",
   "data": {
     "registry": [
       {
@@ -587,13 +587,13 @@
         "publishedAt": "2026-12-09T07:58:00Z"
       },
       {
-        "id": "e3-system-maintenance",
+        "id": "m2wupinstall",
         "developerId": "woods-studio",
         "appIds": [
           "com.woodsstudio.windows.store.e3"
         ],
-        "title": "⚠️ Service Outtage",
-        "body": "Woods Studio Service Outtage may affect Clover Store for Android & Windows. Please expect degraded service, and issues across platforms.",
+        "title": "Welcome, Wii U!",
+        "body": "The Wii U is coming with support for Clover Store Materials 2.0 (Codename M2.WUP). The Package for the Wii U edition will be uploaded via Clover Productions or Woods Studio / Labs. M2.WUP will bring a new custom layout, designed for the Wii U, with added support for DS Mode, which will use the TV Screen + the GamePad, exactly how a DS / DSi would. View more by searching in Store 'Store for Wii U' (Support for the Wii in vWii will be added apart of WiiWare)",
         "publishedAt": "2026-11-21T11:44:37.297Z"
       },
       {

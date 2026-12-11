@@ -34,18 +34,36 @@
     @keyframes spinner-turn { to { transform: rotate(1turn); } }
     @media (prefers-reduced-motion: reduce) { .startup-brand > * { animation: none; } }
   </style>
+<style>
+#store-launch .startup-brand{position:relative;width:100%;height:100%;min-height:90vh;display:block}
+#promo-wii{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:clamp(60px,15vw,150px);font-weight:800;letter-spacing:-.08em;white-space:nowrap;color:#ddd;animation:promo-dock 1s 2.4s both}
+#promo-u{display:inline-block;color:#00b6ed;margin-left:.1em;animation:promo-slam 1s 1s both}
+@keyframes promo-slam{0%{transform:translateX(80vw);opacity:0}20%{opacity:1}70%{transform:translateX(-.12em)}82%{transform:translateX(.06em)}100%{transform:none;opacity:1}}
+@keyframes promo-dock{to{top:82%;transform:translate(-50%,-50%) scale(.35)}}
+#promo-studio,#promo-store{position:absolute;left:50%;top:42%;width:95%;transform:translate(-50%,-50%);text-align:center;opacity:0}
+#promo-studio{animation:promo-studio 2.2s 2.5s both;font-size:clamp(24px,6vw,60px);font-weight:650}
+@keyframes promo-studio{0%,100%{opacity:0}25%,75%{opacity:1}}
+#promo-store{animation:promo-reveal .7s 4.8s both}
+@keyframes promo-reveal{to{opacity:1}}
+#promo-store img,#promo-studio img{display:block;margin:0 auto 12px;width:84px;height:84px;object-fit:contain}
+#promo-coming{position:absolute;top:90%;width:100%;text-align:center;opacity:0;animation:promo-reveal .7s 6s both}
+#promo-sound{position:absolute;top:12px;right:12px;border:1px solid #555;border-radius:24px;background:#161616;color:white;padding:9px 16px;cursor:pointer}
+#promo-store .startup-spinner{margin:20px auto 0}
+#store-launch:not([data-state="opening"]) .startup-brand{display:none}
+@media(prefers-reduced-motion:reduce){#promo-wii,#promo-u,#promo-studio,#promo-store,#promo-coming{animation:none}#promo-wii,#promo-studio,#promo-coming,#promo-sound{display:none}#promo-store{opacity:1}}
+</style>
 </head>
 <body>
   <div id="e3-root" inert></div>
   <main id="store-launch" data-state="opening" aria-label="Clover Store startup">
       <div class="startup-brand">
-        <img class="startup-logo" src="https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/e3/ui/assets/woods-logo.png" alt="" width="84" height="84">
-        <div class="startup-studio">Woods Studio</div>
-        <div class="startup-title">Clover Store</div>
-        <div class="startup-spinner" aria-hidden="true"></div>
-        <p class="startup-progress" id="startup-progress" role="status"></p>
-      </div>
-      <article>
+<div id="promo-wii">Wii<span id="promo-u">U</span></div>
+<div id="promo-studio"><img src="https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/e3/ui/assets/woods-logo.png" alt="">Woods Studio</div>
+<div id="promo-store"><img src="https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/web/assets/store-icon.png" alt=""><div class="startup-title">Clover Store</div><div>Store Materials 2.0</div><div class="startup-spinner" aria-hidden="true"></div><p class="startup-progress" id="startup-progress" role="status"></p></div>
+<div id="promo-coming">Promotional Release: Coming Soon</div>
+<button id="promo-sound" type="button">Enable sound</button>
+</div>
+<article>
         <h1 id="launch-title">Opening Clover Store</h1>
         <p id="launch-message"></p>
         <button id="launch-retry" type="button" hidden>Try again</button>
@@ -79,8 +97,13 @@
     const maintenance = config => config?.tag === 'under-upgrades' || config?.storefront !== 'e3';
     const intro = matchMedia('(prefers-reduced-motion: reduce)').matches
       ? Promise.resolve()
-      : new Promise(resolve => setTimeout(resolve, 2000));
+      : new Promise(resolve => setTimeout(resolve, 9500));
 
+    let audio, impactPlayed=false;
+    function impact(){if(!audio||audio.state!=='running'||impactPlayed)return;impactPlayed=true;const t=audio.currentTime;[1046.5,1567.98].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),s=t+i*.075;o.frequency.value=f;g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(.16,s+.008);g.gain.exponentialRampToValueAtTime(.001,s+.23);o.connect(g).connect(audio.destination);o.start(s);o.stop(s+.24)});}
+    const promoStart=performance.now();
+    document.getElementById('promo-sound').addEventListener('click',async e=>{try{audio??=new AudioContext();await audio.resume();e.target.hidden=true;if(performance.now()-promoStart>=1700)impact();}catch{}});
+    setTimeout(()=>{impact();if(audio?.state==='running')navigator.vibrate?.(117)},1700);
     async function showMaintenance() {
       startup.dataset.state = 'notice';
       storefront.inert = true;

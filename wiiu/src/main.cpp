@@ -1,4 +1,5 @@
 #include "renderer.hpp"
+#include "preferences.hpp"
 #include <whb/proc.h>
 #include <future>
 #include <chrono>
@@ -10,6 +11,8 @@ int main(){
  m2wup::Renderer renderer;
  if(!renderer.init()){WHBProcShutdown();return 1;}
  m2wup::State state;
+ m2wup::loadPreferences(state);
+ bool collisionPlayed=false;
  const auto start=OSGetTime();
  bool touched=false;
  m2wup::Marketplace market;
@@ -20,6 +23,10 @@ int main(){
  while(WHBProcIsRunning()){
   auto ms=OSTicksToMilliseconds(OSGetTime()-start);
   state.startup(static_cast<unsigned>(ms));
+  if(!collisionPlayed&&state.phase==m2wup::Phase::Collision){
+   collisionPlayed=true;
+   if(state.settings.rumble){const uint8_t pattern[15]={0xff,0xff};VPADControlMotor(VPAD_CHAN_0,pattern,14);}
+  }
   if(pending.valid()&&pending.wait_for(std::chrono::seconds(0))==std::future_status::ready){
    auto result=pending.get();
    if(result.first){market=std::move(result.second);if(cursor>=market.apps.size())cursor=0;}
@@ -36,11 +43,11 @@ int main(){
    if((pad.trigger&VPAD_BUTTON_A)&&cursor<market.apps.size())state.selected=market.apps[cursor].name;
    if(pad.trigger&VPAD_BUTTON_B)state.selected.clear();
    if(pad.trigger&VPAD_BUTTON_PLUS)WHBProcStopRunning();
-   if(pad.trigger&VPAD_BUTTON_X)state.dsMode(state.mode!=m2wup::Mode::DS);
-   if(pad.trigger&VPAD_BUTTON_Y)state.useGamePad();
+   if(pad.trigger&VPAD_BUTTON_X){state.dsMode(state.mode!=m2wup::Mode::DS);m2wup::savePreferences(state);}
+   if(pad.trigger&VPAD_BUTTON_Y){state.useGamePad();m2wup::savePreferences(state);}
    VPADTouchData point{};
    VPADGetTPCalibratedPointEx(VPAD_CHAN_0,VPAD_TP_854X480,&point,&pad.tpNormal);
-   if(point.touched&&!touched&&point.validity==VPAD_VALID)m2wup::touch(state,point.x,point.y);
+   if(point.touched&&!touched&&point.validity==VPAD_VALID&&m2wup::touch(state,point.x,point.y))m2wup::savePreferences(state);
    touched=point.touched;
   }
   renderer.render(state,market,cursor);
@@ -48,5 +55,6 @@ int main(){
  }
  if(pending.valid())pending.wait();
  if(curlReady)curl_global_cleanup();
+ VPADStopMotor(VPAD_CHAN_0);
  renderer.shutdown();WHBProcShutdown();return 0;
 }

@@ -17,6 +17,8 @@ jobs:
           fi
           mkdir -p wiiu/vendor/nlohmann
           curl -fL --retry 3 https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp -o wiiu/vendor/nlohmann/json.hpp
+          mkdir -p wiiu/content
+          cp /etc/ssl/certs/ca-certificates.crt wiiu/content/ca-bundle.crt
       - name: Compile renderer prototype
         run: make -C wiiu CXXFLAGS_EXTRA=-Ivendor
       - uses: actions/upload-artifact@v4

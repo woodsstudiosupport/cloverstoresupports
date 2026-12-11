@@ -1,16 +1,26 @@
 name: M2.WUP native compile check
 on:
   workflow_dispatch:
+  push:
+    branches: [m2-wup]
+    paths: ['wiiu/**', '.github/workflows/m2-wup-native.yml']
 jobs:
   compile:
     runs-on: ubuntu-latest
     container: devkitpro/devkitppc:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          dkp-pacman -Sy --noconfirm wiiu-curl
+          mkdir -p wiiu/vendor/nlohmann
+          curl -fL --retry 3 https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp -o wiiu/vendor/nlohmann/json.hpp
       - name: Compile renderer prototype
-        run: make -C wiiu
+        run: make -C wiiu CXXFLAGS_EXTRA=-Ivendor
       - uses: actions/upload-artifact@v4
         with:
           name: M2-WUP-renderer-prototype
-          path: wiiu/CloverStore.rpx
+          path: |
+            wiiu/CloverStore.rpx
+            wiiu/CloverStore.wuhb
           if-no-files-found: error

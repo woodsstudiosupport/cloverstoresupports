@@ -12,8 +12,8 @@ LDFLAGS += $(addprefix -L,$(sort $(dir $(shell find $(DEVKITPRO) -type f \( -nam
 LIBS := $(shell PKG_CONFIG_LIBDIR=$(PORTLIBS)/lib/pkgconfig pkg-config --static --libs libcurl) -lbrotlidec -lbrotlicommon -lwut
 .PHONY: all clean
 all: CloverStore.wuhb
-CloverStore.wuhb: CloverStore.rpx
-	wuhbtool $< $@ --name "Clover Store" --author "Woods Studio"
+CloverStore.wuhb: CloverStore.rpx ../web/assets/store-icon.png
+	wuhbtool $< $@ --name "Clover Store" --short-name "Clover Store" --author "Woods Studio" --icon=../web/assets/store-icon.png
 CloverStore.elf: src/main.cpp $(wildcard src/*.hpp)
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/main.cpp $(LIBS)
 CloverStore.rpx: CloverStore.elf

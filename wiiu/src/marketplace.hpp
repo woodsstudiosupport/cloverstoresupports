@@ -6,13 +6,14 @@ namespace m2wup {
 struct App {std::string id,name,developer,description,version;bool wiiu=false;};
 struct Marketplace {
  std::vector<App> apps;
+ std::string error;
  bool refresh(){
   auto meta=fetch("catalogue.json");
   auto registry=fetch("registry.json");
-  if(!meta.ok||!registry.ok)return false;
+  if(!meta.ok||!registry.ok){error=!meta.ok?meta.error:registry.error;return false;}
   auto m=nlohmann::json::parse(meta.body,nullptr,false);
   auto a=nlohmann::json::parse(registry.body,nullptr,false);
-  if(!m.is_object()||!m.contains("schemaVersion")||m["schemaVersion"]!=2||!a.is_array())return false;
+  if(!m.is_object()||!m.contains("schemaVersion")||m["schemaVersion"]!=2||!a.is_array()){error="Invalid catalogue schema";return false;}
   std::vector<App> next;
   auto str=[](const nlohmann::json& j,const char* k){auto i=j.find(k);return i!=j.end()&&i->is_string()?i->get<std::string>():std::string{};};
   for(const auto& j:a){

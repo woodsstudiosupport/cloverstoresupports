@@ -1,6 +1,7 @@
 #pragma once
 #include "layout.hpp"
 #include "marketplace.hpp"
+#include "settings_menu.hpp"
 #include <coreinit/screen.h>
 #include <coreinit/memdefaultheap.h>
 #include <coreinit/cache.h>
@@ -9,12 +10,17 @@ class Renderer {
  void* buffers[2]{};
  unsigned sizes[2]{};
  static void text(OSScreenID id,unsigned x,unsigned y,const char* s){OSScreenPutFontEx(id,x,y,s);}
- void draw(const State& s,Screen screen,const Marketplace& market,unsigned cursor){
+ void draw(const State& s,Screen screen,const Marketplace& market,unsigned cursor,unsigned settingCursor){
  const bool tv=screen==Screen::TV;
  const auto id=tv?SCREEN_TV:SCREEN_DRC;
  const auto v=view(s,screen);
  OSScreenClearBufferEx(id,0x00000000);
- switch(v){
+ if(s.tab=="Settings"&&s.phase==Phase::Online){
+  text(id,2,1,"Clover Store | Settings");
+  for(unsigned i=0;i<settingCount;++i){auto line=std::string(i==settingCursor?"> ":"  ")+settingNames[i]+": "+settingValue(s,i);text(id,2,3+i,line.c_str());}
+  text(id,2,14,"A / Left / Right: Change");
+  text(id,2,16,"B: Back");
+ }else switch(v){
  case View::Cinematic:
   if(s.phase==Phase::Wii)text(id,18,8,"Wii");
   else if(s.phase==Phase::Collision)text(id,18,8,"Wii U");
@@ -47,7 +53,7 @@ public:
  for(int i=0;i<2;++i){auto id=static_cast<OSScreenID>(i);sizes[i]=OSScreenGetBufferSizeEx(id);buffers[i]=MEMAllocFromDefaultHeapEx(sizes[i],0x100);if(!buffers[i]){shutdown();return false;}OSScreenSetBufferEx(id,buffers[i]);OSScreenEnableEx(id,TRUE);}
  return true;
  }
- void render(const State& s,const Marketplace& market,unsigned cursor){draw(s,Screen::TV,market,cursor);draw(s,Screen::GamePad,market,cursor);}
+ void render(const State& s,const Marketplace& market,unsigned cursor){draw(s,Screen::TV,market,cursor,settingCursor);draw(s,Screen::GamePad,market,cursor,settingCursor);}
  void shutdown(){for(int i=0;i<2;++i)if(buffers[i])OSScreenEnableEx(static_cast<OSScreenID>(i),FALSE);OSScreenShutdown();for(auto& b:buffers)if(b){MEMFreeToDefaultHeap(b);b=nullptr;}}
 };
 }

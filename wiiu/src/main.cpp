@@ -30,6 +30,7 @@ int main(){
   if(pending.valid()&&pending.wait_for(std::chrono::seconds(0))==std::future_status::ready){
    auto result=pending.get();
    if(result.first){market=std::move(result.second);if(cursor>=market.apps.size())cursor=0;}
+   if(!result.first)market.error=result.second.error;
    state.connection(result.first);nextRefresh=ms+30000;
   }
   if(state.phase==m2wup::Phase::Loading&&!curlReady)state.connection(false);

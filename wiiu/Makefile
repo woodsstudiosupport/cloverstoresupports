@@ -9,7 +9,7 @@ PORTLIBS := $(DEVKITPRO)/portlibs/wiiu
 CXXFLAGS += -I$(PORTLIBS)/include -I$(DEVKITPRO)/portlibs/ppc/include
 LDFLAGS += -L$(PORTLIBS)/lib -L$(DEVKITPRO)/portlibs/ppc/lib -L$(DEVKITPRO)/wut/lib -L$(DEVKITPRO)/wut/lib/whb
 LDFLAGS += $(addprefix -L,$(sort $(dir $(shell find $(DEVKITPRO) -type f \( -name libwhb.a -o -name libz.a \) 2>/dev/null))))
-LIBS := $(shell PKG_CONFIG_LIBDIR=$(PORTLIBS)/lib/pkgconfig pkg-config --static --libs libcurl) -lwhb -lwut
+LIBS := $(shell PKG_CONFIG_LIBDIR=$(PORTLIBS)/lib/pkgconfig pkg-config --static --libs libcurl) -lwut
 .PHONY: all clean
 all: CloverStore.wuhb
 CloverStore.wuhb: CloverStore.rpx

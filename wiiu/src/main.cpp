@@ -1,5 +1,7 @@
 #include "renderer.hpp"
 #include <whb/proc.h>
+#include <future>
+#include <chrono>
 #include <vpad/input.h>
 #include <coreinit/time.h>
 #include <coreinit/thread.h>
@@ -10,13 +12,29 @@ int main(){
  m2wup::State state;
  const auto start=OSGetTime();
  bool touched=false;
+ m2wup::Marketplace market;
+ unsigned cursor=0;
+ unsigned long long nextRefresh=0;
+ std::future<std::pair<bool,m2wup::Marketplace>> pending;
+ const bool curlReady=curl_global_init(CURL_GLOBAL_DEFAULT)==CURLE_OK;
  while(WHBProcIsRunning()){
   auto ms=OSTicksToMilliseconds(OSGetTime()-start);
   state.startup(static_cast<unsigned>(ms));
-  // Until networking is implemented, report unavailable rather than fake a live store.
-  if(state.phase==m2wup::Phase::Loading)state.connection(false);
+  if(pending.valid()&&pending.wait_for(std::chrono::seconds(0))==std::future_status::ready){
+   auto result=pending.get();
+   if(result.first){market=std::move(result.second);if(cursor>=market.apps.size())cursor=0;}
+   state.connection(result.first);nextRefresh=ms+30000;
+  }
+  if(state.phase==m2wup::Phase::Loading&&!curlReady)state.connection(false);
+  if(curlReady&&!pending.valid()&&ms>=nextRefresh&&(state.phase==m2wup::Phase::Loading||state.phase==m2wup::Phase::Online||(state.phase==m2wup::Phase::Offline&&state.settings.retry))){
+   pending=std::async(std::launch::async,[]{m2wup::Marketplace m;bool ok=m.refresh();return std::make_pair(ok,std::move(m));});
+  }
   VPADStatus pad{};VPADReadError error{};
   if(VPADRead(VPAD_CHAN_0,&pad,1,&error)>0){
+   if((pad.trigger&VPAD_BUTTON_DOWN)&&cursor+1<market.apps.size())++cursor;
+   if((pad.trigger&VPAD_BUTTON_UP)&&cursor>0)--cursor;
+   if((pad.trigger&VPAD_BUTTON_A)&&cursor<market.apps.size())state.selected=market.apps[cursor].name;
+   if(pad.trigger&VPAD_BUTTON_B)state.selected.clear();
    if(pad.trigger&VPAD_BUTTON_PLUS)WHBProcStopRunning();
    if(pad.trigger&VPAD_BUTTON_X)state.dsMode(state.mode!=m2wup::Mode::DS);
    if(pad.trigger&VPAD_BUTTON_Y)state.useGamePad();
@@ -25,8 +43,10 @@ int main(){
    if(point.touched&&!touched&&point.validity==VPAD_VALID)m2wup::touch(state,point.x,point.y);
    touched=point.touched;
   }
-  renderer.render(state);
+  renderer.render(state,market,cursor);
   OSSleepTicks(OSMillisecondsToTicks(33));
  }
+ if(pending.valid())pending.wait();
+ if(curlReady)curl_global_cleanup();
  renderer.shutdown();WHBProcShutdown();return 0;
 }

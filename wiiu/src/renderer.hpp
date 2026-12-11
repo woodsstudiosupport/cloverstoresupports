@@ -1,5 +1,6 @@
 #pragma once
 #include "layout.hpp"
+#include "marketplace.hpp"
 #include <coreinit/screen.h>
 #include <coreinit/memdefaultheap.h>
 #include <coreinit/cache.h>
@@ -8,7 +9,7 @@ class Renderer {
  void* buffers[2]{};
  unsigned sizes[2]{};
  static void text(OSScreenID id,unsigned x,unsigned y,const char* s){OSScreenPutFontEx(id,x,y,s);}
- void draw(const State& s,Screen screen){
+ void draw(const State& s,Screen screen,const Marketplace& market,unsigned cursor){
  const bool tv=screen==Screen::TV;
  const auto id=tv?SCREEN_TV:SCREEN_DRC;
  const auto v=view(s,screen);
@@ -30,7 +31,7 @@ class Renderer {
   OSScreenClearBufferEx(id,0x10151300);
   text(id,2,1,"Clover Store | M2.WUP");
   text(id,2,4,s.tab.c_str());
-  text(id,2,8,"Marketplace renderer preview");
+  for(unsigned i=0;i<6 && cursor+i<market.apps.size();++i){const auto& app=market.apps[cursor+i];auto line=(i==0?"> ":"  ")+app.name+(app.wiiu?" [Wii U]":"");text(id,2,6+i,line.substr(0,42).c_str());}
   text(id,2,15,"Discover Browse Search Library Downloads Settings");
   break;
  }
@@ -46,7 +47,7 @@ public:
  for(int i=0;i<2;++i){auto id=static_cast<OSScreenID>(i);sizes[i]=OSScreenGetBufferSizeEx(id);buffers[i]=MEMAllocFromDefaultHeapEx(sizes[i],0x100);if(!buffers[i]){shutdown();return false;}OSScreenSetBufferEx(id,buffers[i]);OSScreenEnableEx(id,TRUE);}
  return true;
  }
- void render(const State& s){draw(s,Screen::TV);draw(s,Screen::GamePad);}
+ void render(const State& s,const Marketplace& market,unsigned cursor){draw(s,Screen::TV,market,cursor);draw(s,Screen::GamePad,market,cursor);}
  void shutdown(){for(int i=0;i<2;++i)if(buffers[i])OSScreenEnableEx(static_cast<OSScreenID>(i),FALSE);OSScreenShutdown();for(auto& b:buffers)if(b){MEMFreeToDefaultHeap(b);b=nullptr;}}
 };
 }

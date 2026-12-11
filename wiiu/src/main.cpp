@@ -61,7 +61,7 @@ int main(){
    if(point.touched&&!touched&&point.validity==VPAD_VALID&&m2wup::touch(state,point.x,point.y))m2wup::savePreferences(state);
    touched=point.touched;
   }
-  renderer.render(state,market,cursor,settingCursor);
+  renderer.render(state,market,cursor,settingCursor,static_cast<unsigned>(ms));
   OSSleepTicks(OSMillisecondsToTicks(33));
  }
  if(pending.valid())pending.wait();

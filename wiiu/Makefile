@@ -6,8 +6,9 @@ CXXFLAGS := $(MACHDEP) -O2 -Wall -Wextra -std=c++17 -ffunction-sections -fdata-s
 CXXFLAGS += -Ivendor $(CXXFLAGS_EXTRA) -I$(DEVKITPRO)/wut/include
 LDFLAGS += $(MACHDEP) $(RPXSPECS) -Wl,--gc-sections -L$(DEVKITPRO)/wut/lib
 PORTLIBS := $(DEVKITPRO)/portlibs/wiiu
-CXXFLAGS += -I$(PORTLIBS)/include
-LDFLAGS += -L$(PORTLIBS)/lib
+CXXFLAGS += -I$(PORTLIBS)/include -I$(DEVKITPRO)/portlibs/ppc/include
+LDFLAGS += -L$(PORTLIBS)/lib -L$(DEVKITPRO)/portlibs/ppc/lib -L$(DEVKITPRO)/wut/lib -L$(DEVKITPRO)/wut/lib/whb
+LDFLAGS += $(addprefix -L,$(sort $(dir $(shell find $(DEVKITPRO) -type f \( -name libwhb.a -o -name libz.a \) 2>/dev/null))))
 LIBS := $(shell PKG_CONFIG_LIBDIR=$(PORTLIBS)/lib/pkgconfig pkg-config --static --libs libcurl) -lwhb -lwut
 .PHONY: all clean
 all: CloverStore.wuhb

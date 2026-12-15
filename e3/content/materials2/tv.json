@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "4b2287e94cc9b8256158a1e161a2a5aa44a71c3a",
-  "generatedAt": "2026-12-11T11:08:53.697180+00:00",
+  "sourceRevision": "4291785706cdac3db8a2fac82b70b56b86c213fa",
+  "generatedAt": "2026-12-15T01:35:14.588965+00:00",
   "data": {
     "registry": [
       {
@@ -53,19 +53,19 @@
         "developerId": "woods-studio"
       },
       {
-        "id": "com.woodsstudio.widgets",
-        "name": "Widgets",
+        "id": "com.woodsstudio.layers",
+        "name": "Layers",
         "category": "HomeUI Apps",
         "developer": "Woods Studio",
-        "version": "6.3",
+        "version": "0.8.2",
         "icon": "https://images.squarespace-cdn.com/content/6ab52351cfb6e609df15be60/e5b24e4b-505b-454c-952b-1ecc26a31c2c/com.woodsstudio.widgets.png?content-type=image%2Fpng",
         "downloads": {
           "windows": "",
           "linux": "",
           "android": ""
         },
-        "description": "Customizable widgets and dynamic desktop glanceables for system monitoring and weather, plus third party apps!",
-        "isBuiltin": true,
+        "description": "Layers (used to be Widgets (Sunsetted)) is an Android Home Launcher by Woods Studio, designed to make your phone the best it can be. From a super custom homescreen, to a wide range of colors, wallpapers and more! You can even link your Cloverbook or Clover Opal to your Layers Companion app, and see all the latest news, updates, and use HomeUI & Materials apps, straight from your Android! - Project in Beta testing, public downloads currently not avalible. Set as 'Not Built In'",
+        "isBuiltin": false,
         "developerId": "woods-studio"
       },
       {
@@ -692,7 +692,7 @@
             "openSource": "n/a"
           }
         },
-        "com.woodsstudio.widgets": {
+        "com.woodsstudio.layers": {
           "declarations": {
             "ads": "n/a",
             "account": "n/a",

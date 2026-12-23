@@ -37,6 +37,13 @@ internal sealed class StoreWindow : Window
     private readonly DesktopActions desktop = new();
     private readonly string route;
     private Window? downloadWidget;
+    private readonly FormaAccount forma = new();
+    private readonly CancellationTokenSource formaLifetime = new();
+    private readonly System.Windows.Threading.DispatcherTimer formaTimer = new() { Interval = TimeSpan.FromMinutes(4) };
+    private readonly TextBlock formaStatus = new() { Text = "Checking Forma…", VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(12, 0, 8, 0) };
+    private readonly Button formaSignIn = new() { Content = "Sign in with Forma", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(4) };
+    private readonly Button formaSignOut = new() { Content = "Sign out", Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(4) };
+    private bool formaBusy;
 
     public StoreWindow(string route)
     {
@@ -47,10 +54,40 @@ internal sealed class StoreWindow : Window
         Height = 800;
         MinWidth = 450;
         MinHeight = 480;
-        Content = view;
-        Loaded += async (_, _) => await StartAsync();
-        Closed += (_, _) => { desktop.Dispose(); view.Dispose(); };
+        Title += " · Forma Preview";
+        var root = new DockPanel();
+        var bar = new DockPanel { Background = System.Windows.Media.Brushes.WhiteSmoke, LastChildFill = true, MinHeight = 42 };
+        DockPanel.SetDock(formaSignOut, Dock.Right); bar.Children.Add(formaSignOut);
+        DockPanel.SetDock(formaSignIn, Dock.Right); bar.Children.Add(formaSignIn);
+        bar.Children.Add(formaStatus); DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar); root.Children.Add(view);
+        Content = root;
+        formaSignIn.Click += async (_, _) => await FormaAction("signin");
+        formaSignOut.Click += async (_, _) => await FormaAction("signout");
+        formaTimer.Tick += async (_, _) => await FormaAction("restore");
+        Loaded += async (_, _) => { await StartAsync(); await FormaAction("restore"); formaTimer.Start(); };
+        Closed += (_, _) => { formaTimer.Stop(); formaLifetime.Cancel(); desktop.Dispose(); view.Dispose(); };
 
+    }
+
+    private async Task FormaAction(string action)
+    {
+        if (formaBusy || formaLifetime.IsCancellationRequested) return;
+        formaBusy = true; formaSignIn.IsEnabled = formaSignOut.IsEnabled = false;
+        try
+        {
+            if (action == "signout")
+            {
+                bool revoked = await forma.SignOutAsync(formaLifetime.Token);
+                formaStatus.Text = revoked ? "Signed out · Forma preview" : "Signed out locally · remove Store in Forma Linked services to revoke remote access";
+                return;
+            }
+            if (action == "signin") formaStatus.Text = "Continue in your browser…";
+            var profile = action == "signin" ? await forma.SignInAsync(formaLifetime.Token) : await forma.RestoreAsync(formaLifetime.Token);
+            formaStatus.Text = profile == null ? "Forma Account · Optional preview" : profile.Name + (string.IsNullOrWhiteSpace(profile.Username) ? "" : " · @" + profile.Username) + " · Forma";
+        }
+        catch (OperationCanceledException) { if (!formaLifetime.IsCancellationRequested) formaStatus.Text = "Sign-in expired. Try again."; }
+        catch { formaStatus.Text = "Forma could not verify your sign-in. Try again when online."; }
+        finally { formaBusy = false; formaSignIn.IsEnabled = formaSignOut.IsEnabled = true; }
     }
 
     private async Task StartAsync()
@@ -224,3 +261,4 @@ internal sealed class StoreWindow : Window
         System.Windows.Shell.JumpList.SetJumpList(Application.Current, list);
     }
 }
+

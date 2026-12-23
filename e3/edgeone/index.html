@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#080c0b">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'; frame-src https:; form-action 'none'">
   <title>Clover Store · Materials 2</title>
@@ -13,6 +14,11 @@
     #store-launch article { box-sizing: border-box; width: min(100%, 42rem); padding: clamp(1.25rem, 5vw, 3.25rem); overflow-wrap: anywhere; border: 1px solid #34463b; border-radius: 1.75rem; background: #111816; text-align: center; }
     #store-launch h1 { margin: 0; font-size: clamp(1.65rem, 5vw, 3rem); line-height: 1.1; }
     #store-launch p { margin: 1rem 0 0; color: #bce8a5; white-space: pre-wrap; }
+    [hidden]{display:none!important}
+    #forma-signin,#forma-create,#forma-signout{display:inline-block;border:0;background:#5b4ccb;border-radius:14px;color:white;font:inherit;font-weight:650;padding:12px 18px;margin:7px;text-decoration:none;cursor:pointer}
+    #forma-create,#forma-signout{background:#2a3530;border:1px solid #52665a}
+    #forma-account{position:fixed;right:16px;top:12px;z-index:2147483645;padding:4px 8px 4px 16px;background:#131e19;border:1px solid #3e5145;border-radius:18px;max-width:calc(100% - 32px);display:flex;align-items:center;flex-wrap:wrap;color:#edf5ef}
+    #forma-name{overflow-wrap:anywhere;font-size:13px}
     #store-launch p:empty { display: none; }
     #launch-retry {margin-top:1.4rem;padding:.8rem 1.4rem;border:1px solid #55735f;background:#203c2f;color:#edf5ef;border-radius:1rem;font:inherit;cursor:pointer}
     #store-launch[data-state="notice"] {position:fixed;inset:0;z-index:2147483647;overflow:auto;}
@@ -39,18 +45,21 @@
   <div id="e3-root" inert></div>
   <main id="store-launch" data-state="opening" aria-label="Clover Store startup">
       <div class="startup-brand">
-        <img class="startup-logo" src="https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/e3/ui/assets/woods-logo.png" alt="" width="84" height="84">
-        <div class="startup-studio">Woods Studio</div>
-        <div class="startup-title">Clover Store</div>
-        <div class="startup-spinner" aria-hidden="true"></div>
-        <p class="startup-progress" id="startup-progress" role="status"></p>
-      </div>
-      <article>
+<img class="startup-logo" src="https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/web/assets/store-icon.png" alt="">
+<div class="startup-studio">Woods Studio</div>
+<div class="startup-title">Clover Store</div>
+<div>Store Materials 2.0</div>
+<div class="startup-spinner" aria-hidden="true"></div>
+<p class="startup-progress" id="startup-progress" role="status"></p>
+</div>
+<article>
         <h1 id="launch-title">Opening Clover Store</h1>
         <p id="launch-message"></p>
+        <div><button id="forma-signin" type="button" hidden>Sign in with Forma Account</button><a id="forma-create" href="https://formaaccount.pages.dev/?view=signup" target="_blank" rel="noopener noreferrer" hidden>Create an account</a></div>
         <button id="launch-retry" type="button" hidden>Try again</button>
       </article>
     </main>
+  <aside id="forma-account" hidden><span id="forma-name"></span><button id="forma-signout" type="button">Sign out</button></aside>
   <div id="e3-toast" role="status" hidden></div>
   <dialog id="e3-dialog" aria-label="Clover Store dialog"></dialog>
   <script type="module">
@@ -75,19 +84,143 @@
     const progress = document.getElementById('startup-progress');
     const retry = document.getElementById('launch-retry');
     retry.addEventListener('click', () => location.reload());
+    // Forma's reserved public web client. No Discord sign-in, no client secret,
+    // no cross-site cookies. Keep rotating credentials in this tab only.
+    const issuer = 'https://formaaccount.pages.dev';
+    const client = 'forma-clover-store-web';
+    const callback = 'https://appstore-woodsstudio.edgeone.dev/';
+    const sessionKey = 'clover.forma.session.v1';
+    const flowKey = 'clover.forma.flow.v1';
+    const signIn = document.getElementById('forma-signin');
+    const create = document.getElementById('forma-create');
+    const accountBar = document.getElementById('forma-account');
+    const accountName = document.getElementById('forma-name');
+    const signOut = document.getElementById('forma-signout');
+    let verified = false, verifying = false, expiresAt = 0;
+    const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    const decode = text => Uint8Array.from(atob(text.replaceAll('-','+').replaceAll('_','/').padEnd(Math.ceil(text.length/4)*4,'=')), x=>x.charCodeAt(0));
+    const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+    const read = key => {try{return JSON.parse(sessionStorage.getItem(key)||'null')}catch{return null}};
+    const clear = () => {sessionStorage.removeItem(sessionKey); sessionStorage.removeItem(flowKey);};
+    async function formaRequest(path, fields, bearer) {
+      const headers = bearer ? {Authorization:'Bearer '+bearer} : {};
+      const response = await fetch(issuer+path,{method:fields?'POST':'GET',headers,body:fields?new URLSearchParams(fields):undefined,credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+      if(!response.ok) throw Error('Forma could not verify your account.');
+      return response.json();
+    }
+    async function checkIdentity(idToken, nonce) {
+      const [h,p,s,...rest] = String(idToken||'').split('.');
+      if(rest.length||!h||!p||!s)throw Error('Invalid identity.');
+      const parse = text => JSON.parse(new TextDecoder().decode(decode(text)));
+      const header=parse(h),claims=parse(p);
+      const now=Math.floor(Date.now()/1000);
+      if(header.alg!=='ES256'||typeof header.kid!=='string'||claims.iss!==issuer||
+         !(claims.aud===client||(Array.isArray(claims.aud)&&claims.aud.length===1&&claims.aud[0]===client))||
+         !Number.isFinite(claims.exp)||claims.exp<=now||!Number.isFinite(claims.iat)||claims.iat>now+60||
+         (claims.nbf!==undefined&&(!Number.isFinite(claims.nbf)||claims.nbf>now))||
+         (nonce!==undefined&&claims.nonce!==nonce)||typeof claims.sub!=='string'||!claims.sub)throw Error('Invalid identity.');
+      const keys=(await formaRequest('/api/auth/jwks')).keys.filter(k=>k.kid===header.kid&&k.kty==='EC'&&k.crv==='P-256');
+      if(keys.length!==1)throw Error('Invalid identity key.');
+      const key=await crypto.subtle.importKey('jwk',keys[0],{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+      if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,decode(s),new TextEncoder().encode(h+'.'+p)))throw Error('Invalid identity signature.');
+      return claims.sub;
+    }
+    async function acceptToken(tokens, expected, nonce) {
+      if(String(tokens.token_type).toLowerCase()!=='bearer'||typeof tokens.refresh_token!=='string'||typeof tokens.access_token!=='string'||!tokens.refresh_token||!tokens.access_token)throw Error('Incomplete Forma credentials.');
+      let subject=expected;
+      if(tokens.id_token){const signed=await checkIdentity(tokens.id_token,nonce);if(subject&&subject!==signed)throw Error('Account changed.');subject=signed;}
+      else if(nonce!==undefined)throw Error('Missing signed identity.');
+      if(!subject)throw Error('Missing account.');
+      const user=await formaRequest('/api/auth/oauth2/userinfo',null,tokens.access_token);
+      if(user.sub!==subject||typeof user.preferred_username!=='string'||!(/^[a-zA-Z0-9][a-zA-Z0-9_.]{2,23}$/).test(user.preferred_username))throw Error('Forma ID could not be verified.');
+      if(!Number.isFinite(tokens.expires_in)||tokens.expires_in<=30)throw Error('Account verification expired.');
+      sessionStorage.setItem(sessionKey,JSON.stringify({subject,refresh:tokens.refresh_token}));
+      expiresAt=Date.now()+Math.min(270,tokens.expires_in-15)*1000;
+      accountName.textContent=(typeof user.name==='string'?user.name+' · ':'')+'@'+user.preferred_username;
+      verified=true;
+    }
+    function lockAccount(message) {
+      verified=false; expiresAt=0; window.__cloverFormaVerified=false;
+      storefront.inert=true;accountBar.hidden=true;
+      startup.dataset.state='notice';
+      if(!startup.isConnected)document.body.append(startup);
+      noticeHeading.textContent='Sign in to Clover Store';
+      noticeMessage.textContent=message;
+      signIn.hidden=false;create.hidden=false;retry.hidden=true;
+    }
+    async function startForma() {
+      signIn.disabled=true;
+      try{
+        if(location.origin!==new URL(callback).origin||location.pathname!=='/')throw Error('Open the official Clover Store address.');
+        const state=random(),nonce=random(),verifier=random()+random();
+        const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+        sessionStorage.setItem(flowKey,JSON.stringify({state,nonce,verifier,expires:Date.now()+300000}));
+        location.assign(issuer+'/api/auth/oauth2/authorize?'+new URLSearchParams({client_id:client,response_type:'code',redirect_uri:callback,scope:'openid profile offline_access',state,nonce,code_challenge:challenge,code_challenge_method:'S256'}));
+      }catch(e){lockAccount(e.message);signIn.disabled=false;}
+    }
+    signIn.addEventListener('click',startForma);
+    async function restoreForma() {
+      const saved=read(sessionKey);
+      if(!saved?.subject||!saved?.refresh)return false;
+      const tokens=await formaRequest('/api/auth/oauth2/token',{client_id:client,grant_type:'refresh_token',refresh_token:saved.refresh});
+      await acceptToken(tokens,saved.subject);
+      return true;
+    }
+    async function authorizeStore() {
+      if(location.origin!==new URL(callback).origin||location.pathname!=='/'){lockAccount('Open the official Clover Store website to sign in.');signIn.disabled=true;return false;}
+      const url=new URL(location.href);
+      const oauthReturn=url.searchParams.has('state')||url.searchParams.has('code')||url.searchParams.has('error');
+      if(oauthReturn){
+        const flow=read(flowKey);
+        sessionStorage.removeItem(flowKey);
+        history.replaceState(null,'','/'+url.hash);
+        try{
+          if(!flow||flow.expires<=Date.now()||url.searchParams.getAll('state').length!==1||url.searchParams.get('state')!==flow.state||url.searchParams.getAll('code').length!==1||url.searchParams.has('error')||(url.searchParams.has('iss')&&url.searchParams.get('iss')!==issuer))throw Error('Sign-in was cancelled or expired.');
+          const tokens=await formaRequest('/api/auth/oauth2/token',{client_id:client,grant_type:'authorization_code',code:url.searchParams.get('code'),code_verifier:flow.verifier,redirect_uri:callback});
+          await acceptToken(tokens,null,flow.nonce);
+        }catch(e){clear();lockAccount(e.message);return false;}
+      }else{
+        try{if(!await restoreForma()){lockAccount('Use your Forma ID and password. Connect ID and Discord are not required.');return false;}}
+        catch{clear();lockAccount('Your Forma session could not be verified. Sign in again.');return false;}
+      }
+      window.__cloverFormaVerified=true;
+      accountBar.hidden=false;
+      return true;
+    }
+    // Revocation or renewal failure removes the store from the screen, including
+    // a previously loaded catalogue. Expired local profiles never unlock it.
+    setInterval(async()=>{
+      if(!verified)return;
+      if(Date.now()>=expiresAt){clear();location.replace(callback);return;}
+      if(verifying||Date.now()<expiresAt-45000)return;
+      verifying=true;signOut.disabled=true;
+      try{if(!await restoreForma())throw Error('Expired');}
+      catch{clear();location.replace(callback);}
+      finally{verifying=false;signOut.disabled=false;}
+    },5000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&verified&&Date.now()>=expiresAt){clear();location.replace(callback);}});
+    signOut.addEventListener('click',async()=>{
+      if(verifying||!verified)return;
+      const saved=read(sessionKey); clear(); lockAccount('Signing out…');signIn.disabled=true;
+      try{if(saved?.refresh)await formaRequest('/api/auth/oauth2/revoke',{client_id:client,token:saved.refresh,token_type_hint:'refresh_token'});}
+      catch{ /* tab credentials are already removed; remote revocation also available in Forma */ }
+      location.replace(callback);
+    });
+
     let activeMode = null, checking = false;
     const maintenance = config => config?.tag === 'under-upgrades' || config?.storefront !== 'e3';
     const intro = matchMedia('(prefers-reduced-motion: reduce)').matches
       ? Promise.resolve()
-      : new Promise(resolve => setTimeout(resolve, 2000));
+      : new Promise(resolve => setTimeout(resolve, 1200));
 
     async function showMaintenance() {
       startup.dataset.state = 'notice';
       storefront.inert = true;
+      accountBar.hidden=true;
       const dialog = document.getElementById('e3-dialog');
       if (dialog.open) dialog.close();
       if (!startup.isConnected) document.body.append(startup);
-      retry.hidden = true;
+      retry.hidden = true;signIn.hidden=true;create.hidden=true;
       try {
         const notice = await requestJSON(configBase + 'maintenance-notice.json?_=' + Date.now());
         if (typeof notice?.title !== 'string' || !notice.title.trim() ||
@@ -110,6 +243,7 @@
         return;
       }
 
+      if(!await authorizeStore())return;
       progress.textContent = 'Finding the latest store version…';
       const ref = typeof config.tag === 'string' && config.tag.trim() ? config.tag.trim() : 'main';
       const {sha} = await requestJSON('https://api.github.com/repos/' + repository + '/commits/' + encodeURIComponent(ref));
@@ -130,7 +264,7 @@
       await import(base + 'runtime/app.mjs');
       progress.textContent = 'Initialising the catalogue…';
       await waitForStorefront();
-      if (activeMode === 'notice') return;
+      if (activeMode === 'notice'||!verified||Date.now()>=expiresAt) return;
       storefront.inert = false;
       startup.remove();
     }
@@ -176,3 +310,4 @@
   </script>
 </body>
 </html>
+

@@ -1,0 +1,82 @@
+name: Publish Clover Store Forma Windows release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/clover-store-forma-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: clover-store-forma-2-1-1276471
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test shared runtime and launcher
+        run: node --test e3/tests/core.test.mjs e3/tests/updater.test.mjs web/tests/startup.test.cjs
+      - name: Publish Windows x64
+        run: dotnet publish e3/ui64/CloverStore.UI64.csproj -c Release --self-contained true -o publish
+      - name: Validate and package
+        shell: pwsh
+        run: |
+          foreach ($path in @('CloverStore.UI64.exe', 'store/index.html', 'store/runtime/app.mjs', 'store/ui/design.css', 'store/content/catalogue-snapshot.json')) {
+            if (!(Test-Path "publish/$path" -PathType Leaf)) { throw "Missing $path" }
+          }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath dist/CloverStore-2.1-Forma-win-x64.zip -CompressionLevel Optimal
+          $hash = (Get-FileHash dist/CloverStore-2.1-Forma-win-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CloverStore-2.1-Forma-win-x64.zip" | Set-Content -Encoding ascii dist/CloverStore-2.1-Forma-win-x64.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloverStore-2.1-Forma-win-x64
+          path: dist/
+          if-no-files-found: error
+  web:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node e3/tests/forma-web-check.mjs
+  release:
+    needs: [windows, web]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CloverStore-2.1-Forma-win-x64
+          path: dist
+      - name: Publish tested release candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check CloverStore-2.1-Forma-win-x64.zip.sha256
+          tag='store-ui64-2.1-build1276471-forma-rc1'
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; not replacing its assets."
+            exit 1
+          fi
+          gh release create "$tag" CloverStore-2.1-Forma-win-x64.zip CloverStore-2.1-Forma-win-x64.zip.sha256 \
+            --target "$GITHUB_SHA" --title "Clover Store 2.1 · Forma Account (Windows x64)" \
+            --prerelease --latest=false \
+            --notes "Windows E3.UI64 Build 1276471, Forma-enabled release candidate. A verified Forma Account is required. Connect ID / Discord is optional. Extract the entire ZIP and launch CloverStore.UI64.exe. WebView2 Runtime is required. Packaged Windows build and mock browser flows passed CI; live sign-in and on-device acceptance remain to be verified. This is not a forced update for older installed builds."

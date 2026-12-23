@@ -1,4 +1,6 @@
 using System.IO;
+using System.Diagnostics;
+using System.Windows.Media;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
@@ -33,17 +35,26 @@ internal sealed class StoreWindow : Window
 {
     private const string Host = "store.e3-ui64.invalid";
     private const string Entry = "https://" + Host + "/index.html";
-    private readonly WebView2 view = new();
+    private readonly WebView2 view = new() { Visibility = Visibility.Collapsed };
     private readonly DesktopActions desktop = new();
     private readonly string route;
     private Window? downloadWidget;
     private readonly FormaAccount forma = new();
     private readonly CancellationTokenSource formaLifetime = new();
-    private readonly System.Windows.Threading.DispatcherTimer formaTimer = new() { Interval = TimeSpan.FromMinutes(4) };
+    private readonly System.Windows.Threading.DispatcherTimer formaTimer = new() { Interval = TimeSpan.FromSeconds(5) };
+    private long nextRefresh;
     private readonly TextBlock formaStatus = new() { Text = "Checking Forma…", VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(12, 0, 8, 0) };
     private readonly Button formaSignIn = new() { Content = "Sign in with Forma", Padding = new Thickness(14, 6, 14, 6), Margin = new Thickness(4) };
     private readonly Button formaSignOut = new() { Content = "Sign out", Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(4) };
     private bool formaBusy;
+    private bool storeStarted;
+    private long verifiedUntil;
+    private readonly Grid storeArea = new();
+    private readonly Border accountGate = new() { Background = new SolidColorBrush(Color.FromRgb(19, 26, 24)), Padding = new Thickness(24) };
+    private readonly TextBlock gateStatus = new() { Foreground = Brushes.LightGray, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 15, 0, 22) };
+    private readonly Button gateSignIn = new() { Content = "Sign in with Forma Account", Padding = new Thickness(24, 13, 24, 13), Margin = new Thickness(0, 4, 0, 4) };
+    private readonly Button gateRetry = new() { Content = "Check existing sign-in", Padding = new Thickness(18, 10, 18, 10), Margin = new Thickness(0, 4, 0, 4) };
+    private bool Authorized => verifiedUntil != 0 && verifiedUntil > Environment.TickCount64 && !formaLifetime.IsCancellationRequested;
 
     public StoreWindow(string route)
     {
@@ -54,40 +65,88 @@ internal sealed class StoreWindow : Window
         Height = 800;
         MinWidth = 450;
         MinHeight = 480;
-        Title += " · Forma Preview";
+        Title += " · Forma Account";
         var root = new DockPanel();
         var bar = new DockPanel { Background = System.Windows.Media.Brushes.WhiteSmoke, LastChildFill = true, MinHeight = 42 };
         DockPanel.SetDock(formaSignOut, Dock.Right); bar.Children.Add(formaSignOut);
         DockPanel.SetDock(formaSignIn, Dock.Right); bar.Children.Add(formaSignIn);
-        bar.Children.Add(formaStatus); DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar); root.Children.Add(view);
+        bar.Children.Add(formaStatus); DockPanel.SetDock(bar, Dock.Top); root.Children.Add(bar);
+        var panel = new StackPanel { MaxWidth = 440, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+        panel.Children.Add(new TextBlock { Text = "Clover Store", FontSize = 40, FontWeight = FontWeights.Bold, Foreground = Brushes.White, TextAlignment = TextAlignment.Center });
+        panel.Children.Add(new TextBlock { Text = "A Forma Account is required", FontSize = 23, Foreground = Brushes.White, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0) });
+        panel.Children.Add(gateStatus);
+        panel.Children.Add(gateSignIn);
+        var create = new Button { Content = "Create a Forma Account", Padding = new Thickness(18, 10, 18, 10), Margin = new Thickness(0, 4, 0, 4) };
+        create.Click += (_, _) => { try { Process.Start(new ProcessStartInfo("https://formaaccount.pages.dev/") { UseShellExecute = true }); } catch { gateStatus.Text = "Open formaaccount.pages.dev in your browser."; } };
+        panel.Children.Add(create);
+        panel.Children.Add(gateRetry);
+        panel.Children.Add(new TextBlock { Text = "Use your Forma ID and password. No Discord account or Connect ID link is needed.", Foreground = Brushes.LightGray, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 18, 0, 0) });
+        accountGate.Child = panel;
+        storeArea.Children.Add(view); storeArea.Children.Add(accountGate); root.Children.Add(storeArea);
+        gateSignIn.Click += async (_, _) => await FormaAction("signin");
+        gateRetry.Click += async (_, _) => await FormaAction("restore");
+        LockStore("Checking your Forma Account…");
         Content = root;
         formaSignIn.Click += async (_, _) => await FormaAction("signin");
         formaSignOut.Click += async (_, _) => await FormaAction("signout");
-        formaTimer.Tick += async (_, _) => await FormaAction("restore");
-        Loaded += async (_, _) => { await StartAsync(); await FormaAction("restore"); formaTimer.Start(); };
+        formaTimer.Tick += async (_, _) => {
+            if (verifiedUntil != 0 && !Authorized) LockStore("Your sign-in could not be renewed. Try again.");
+            if (Authorized && Environment.TickCount64 >= nextRefresh && !formaBusy) await FormaAction("restore");
+        };
+        Loaded += async (_, _) => { await FormaAction("restore"); formaTimer.Start(); };
         Closed += (_, _) => { formaTimer.Stop(); formaLifetime.Cancel(); desktop.Dispose(); view.Dispose(); };
 
+    }
+
+    private void LockStore(string reason)
+    {
+        verifiedUntil = 0;
+        view.Visibility = Visibility.Collapsed;
+        accountGate.Visibility = Visibility.Visible;
+        gateStatus.Text = reason;
+        formaStatus.Text = reason;
+        formaSignOut.Visibility = Visibility.Collapsed;
+        downloadWidget?.Close();
+        desktop.CancelActiveDownloads();
+        if (view.CoreWebView2 is not null) view.CoreWebView2.Stop();
     }
 
     private async Task FormaAction(string action)
     {
         if (formaBusy || formaLifetime.IsCancellationRequested) return;
-        formaBusy = true; formaSignIn.IsEnabled = formaSignOut.IsEnabled = false;
+        formaBusy = true; formaSignIn.IsEnabled = formaSignOut.IsEnabled = gateSignIn.IsEnabled = gateRetry.IsEnabled = false;
         try
         {
             if (action == "signout")
             {
+                LockStore("Signing out…");
                 bool revoked = await forma.SignOutAsync(formaLifetime.Token);
-                formaStatus.Text = revoked ? "Signed out · Forma preview" : "Signed out locally · remove Store in Forma Linked services to revoke remote access";
+                LockStore(revoked ? "Signed out. Sign in to continue." : "Signed out locally. Revoke Store in Forma Linked services to remove remote access.");
                 return;
             }
-            if (action == "signin") formaStatus.Text = "Continue in your browser…";
+            if (action == "signin") LockStore("Continue in your browser…");
             var profile = action == "signin" ? await forma.SignInAsync(formaLifetime.Token) : await forma.RestoreAsync(formaLifetime.Token);
-            formaStatus.Text = profile == null ? "Forma Account · Optional preview" : profile.Name + (string.IsNullOrWhiteSpace(profile.Username) ? "" : " · @" + profile.Username) + " · Forma";
+            if (formaLifetime.IsCancellationRequested) return;
+            if (profile is null) { LockStore("Sign in to access Clover Store."); return; }
+            // Verify with the issuer on every launch and every four minutes. A
+            // local profile or an expired verification is never enough.
+            nextRefresh = Environment.TickCount64 + 240_000;
+            verifiedUntil = nextRefresh + 30_000;
+            if (!storeStarted)
+            {
+                await StartAsync();
+                if (!Authorized) return;
+                storeStarted = true;
+            }
+            if (!Authorized) { LockStore("Your sign-in has expired. Try again."); return; }
+            formaStatus.Text = profile.Name + " · @" + profile.Username + " · Forma";
+            formaSignOut.Visibility = Visibility.Visible;
+            accountGate.Visibility = Visibility.Collapsed;
+            view.Visibility = Visibility.Visible;
         }
-        catch (OperationCanceledException) { if (!formaLifetime.IsCancellationRequested) formaStatus.Text = "Sign-in expired. Try again."; }
-        catch { formaStatus.Text = "Forma could not verify your sign-in. Try again when online."; }
-        finally { formaBusy = false; formaSignIn.IsEnabled = formaSignOut.IsEnabled = true; }
+        catch (OperationCanceledException) { if (!formaLifetime.IsCancellationRequested) LockStore("Sign-in expired. Try again."); }
+        catch { if (!formaLifetime.IsCancellationRequested) LockStore("Forma could not verify your sign-in. Try again when online."); }
+        finally { formaBusy = false; formaSignIn.IsEnabled = formaSignOut.IsEnabled = gateSignIn.IsEnabled = gateRetry.IsEnabled = true; }
     }
 
     private async Task StartAsync()
@@ -103,20 +162,16 @@ internal sealed class StoreWindow : Window
             core.Settings.IsWebMessageEnabled = true;
             core.SetVirtualHostNameToFolderMapping(Host,
                 Path.Combine(AppContext.BaseDirectory, "store"), CoreWebView2HostResourceAccessKind.Deny);
-            core.NavigationStarting += (_, e) => e.Cancel = !IsEntry(e.Uri);
+            core.NavigationStarting += (_, e) => e.Cancel = !Authorized || !IsEntry(e.Uri);
             core.NewWindowRequested += (_, e) => e.Handled = true;
             core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
             core.WebMessageReceived += OnMessage;
             core.Navigate(Entry + "#/" + route);
             AddJumpList();
         }
-        catch (Exception error)
+        catch (Exception)
         {
-            Content = new TextBlock
-            {
-                Margin = new Thickness(24), TextWrapping = TextWrapping.Wrap,
-                Text = "Clover Store could not start. Check that Microsoft Edge WebView2 Runtime is installed.\n\n" + error.Message
-            };
+            LockStore("Clover Store could not start. Check that Microsoft Edge WebView2 Runtime is installed, then restart the app.");
         }
     }
 
@@ -137,6 +192,7 @@ internal sealed class StoreWindow : Window
             var message = document.RootElement;
             id = message.GetProperty("id").GetString();
             if (id is null || id.Length > 30 || message.GetProperty("protocol").GetInt32() != 1) return;
+            if (!Authorized) throw new InvalidOperationException("Sign in with Forma Account to use Clover Store.");
             var action = message.GetProperty("action").GetString();
             var payload = message.GetProperty("payload");
             object? result = action switch
@@ -171,7 +227,7 @@ internal sealed class StoreWindow : Window
 
     private void Reply(object message)
     {
-        if (view.CoreWebView2 is not null && IsEntry(view.Source?.AbsoluteUri ?? ""))
+        if (Authorized && view.CoreWebView2 is not null && IsEntry(view.Source?.AbsoluteUri ?? ""))
             view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(message));
     }
 

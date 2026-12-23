@@ -29,3 +29,14 @@ jobs:
           name: CloverStore-Forma-Preview-E3.UI64-win-x64
           path: publish
           if-no-files-found: error
+  web:
+    if: github.ref == 'refs/heads/forma/windows-preview'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node e3/tests/forma-web-check.mjs

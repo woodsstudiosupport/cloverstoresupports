@@ -290,4 +290,9 @@ const trust=await(await fetch(new URL('../content/trust.json',import.meta.url)))
 updater=new E3ContentUpdater({store:cache,trustRoots:trust.keys||{},baseURL:'https://raw.githubusercontent.com/woodsstudiosupport/cloverstoresupports/main/e3/',healthCheck:async staged=>{for(const f of staged.manifest.files)validateContent(f.kind,staged.files[f.path])},apply:async staged=>{const next={meta,editorial,themes,layout};for(const f of staged.manifest.files){const key={metadata:'meta',editorial:'editorial',themes:'themes',layout:'layout'}[f.kind];next[key]=staged.files[f.path]}const previous={meta,editorial,themes,layout};try{({meta,editorial,themes,layout}=next);render()}catch(e){({meta,editorial,themes,layout}=previous);render();throw e}}});
 await updater.restore();updater.check().then(result=>{if(result.status==='updated')toast('Your E3 content has been updated')});
 client.sync().then(()=>{data=client.snapshot.data;state.status=client.status;render()});client.start((snapshot,status)=>{const changed=JSON.stringify(data)!==JSON.stringify(snapshot.data)||state.status!==status;data=snapshot.data;state.status=status;if(changed)render();updater?.check().then(result=>{if(result.status==='updated')toast('Your E3 content has been updated')})});setInterval(()=>{if(!document.hidden&&(platform.kind==='android'||platform.kind==='windows'))refreshDownloads().catch(()=>{})},1500)}catch(e){root.innerHTML='<section class="boot"><img src="'+E(woodsLogo)+'" alt="Woods Studio"><h1>Unable to open your store</h1><p>'+E(e.message)+'</p><button class="e3-button" data-action="reload">Try again</button></section>';document.querySelector('[data-action="reload"]')?.addEventListener('click',()=>location.reload())}}
-start();
+// The Materials web storefront opens only through the official Forma-aware
+// launcher. Android uses its existing native host and is not affected.
+if(location.origin==='https://appstore-woodsstudio.edgeone.dev'&&!window.__cloverFormaVerified){
+ root.innerHTML='<section class="boot"><h1>Forma Account required</h1><p>Open the updated Clover Store launcher to sign in.</p><a href="/" class="e3-button">Return to Store</a></section>';
+}else start();
+

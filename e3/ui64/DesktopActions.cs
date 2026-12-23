@@ -444,6 +444,11 @@ internal sealed class DesktopActions : IDisposable
         !uri.DnsSafeHost.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
             ? uri : throw new InvalidOperationException("A public HTTPS address is required.");
 
+    public void CancelActiveDownloads()
+    {
+        foreach (var item in transfers.Values) item.Cancellation?.Cancel();
+    }
+
     public void Dispose()
     {
         foreach (var item in transfers.Values) item.Cancellation?.Cancel();
@@ -460,3 +465,4 @@ internal sealed class DesktopActions : IDisposable
         public CancellationTokenSource? Cancellation { get; set; }
     }
 }
+

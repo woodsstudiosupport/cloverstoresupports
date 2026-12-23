@@ -91,7 +91,8 @@ internal sealed class FormaAccount
         var user = await RequestAsync("/api/auth/oauth2/userinfo", null, access, ct);
         if (Required(user, "sub") != subject) throw new Rejected();
         var name = Optional(user, "name");
-        var username = Optional(user, "preferred_username");
+        var username = Required(user, "preferred_username");
+        if (username.Length > 24 || username.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(username, "^[a-zA-Z0-9][a-zA-Z0-9_.]{2,23}$")) throw new Rejected();
         return (new Session(subject, refresh), new Profile(name.Length == 0 ? "Forma Account" : name, username));
     }
     private FileStream Lock()
